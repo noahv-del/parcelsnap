@@ -1,27 +1,27 @@
 #include <Arduino.h>
-#include <SoftwareSerial.h>
-
-const int rxPin = 2; // Arduino RX (Scanner TX)
-const int txPin = 4                                 ; // Arduino TX (Scanner RX)
-
-SoftwareSerial barcodeScanner(rxPin, txPin);
 
 void setup() {
-    Serial.begin(9600);
-    barcodeScanner.begin(9600); // Ensure this matches scanner's baud rate
-    Serial.println("Initializing Barcode Scanner...");
+  Serial.begin(9600);
 }
 
 void loop() {
-    if (barcodeScanner.available()) {
-        Serial.println("Data received:");
-        while (barcodeScanner.available()) {
-            char c = barcodeScanner.read();
-            Serial.print(c); // Print each character
-        }
-        Serial.println(); // Print newline after barcode
+  static String barcode = "";
+  static unsigned long lastReceived = 0;
+  const unsigned long timeout = 1000;
+
+  while (Serial.available() > 0) {
+    char receivedChar = Serial.read();
+    lastReceived = millis();
+
+    if (receivedChar == '\r' || receivedChar == '\n') {
+      Serial.println(barcode);
+      barcode = "";
     } else {
-        Serial.println("No data from scanner.");
+      barcode += receivedChar;
     }
-    delay(500); // Adjust delay as necessary
+  }
+
+  if (barcode.length() > 0 && millis() - lastReceived > timeout) {
+    barcode = "";
+  }
 }
