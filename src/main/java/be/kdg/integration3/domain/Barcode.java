@@ -1,5 +1,5 @@
 
-package be.kdg.integration3;
+package be.kdg.integration3.domain;
 
 
 import jakarta.persistence.*;
