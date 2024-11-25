@@ -1,15 +1,17 @@
 
-package be.kdg.integration3;
+package be.kdg.integration3.presentation;
 
+import be.kdg.integration3.repository.BarcodeRepository;
+import be.kdg.integration3.domain.Barcode;
 import org.springframework.web.bind.annotation.*;
 import java.sql.Timestamp;
 
 @RestController
 @RequestMapping("/api/barcodes")
-public class BarcodeController {
+public class BarcodeRestController {
 
     private BarcodeRepository barcodeRepository;
-    public BarcodeController(BarcodeRepository barcodeRepository) {
+    public BarcodeRestController(BarcodeRepository barcodeRepository) {
         this.barcodeRepository = barcodeRepository;
     }
 

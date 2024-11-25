@@ -1,6 +1,6 @@
-package be.kdg.integration3;
+package be.kdg.integration3.presentation;
 
-class BarcodeRequest {
+public class BarcodeRequest {
     private String barcode;
 
     public String getBarcode() {
