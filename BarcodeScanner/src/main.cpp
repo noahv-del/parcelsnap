@@ -14,7 +14,7 @@ SoftwareSerial espSerial(3, 2); // RX, TX for ESP module
 #define BARCODE_TX_PIN 5
 
 // Create a SoftwareSerial object for the barcode scanner
-SoftwareSerial barcodeSerial(BARCODE_RX_PIN, BARCODE_TX_PIN);
+SoftwareSerial barcodeSerial(BARCODE_RX _PIN, BARCODE_TX_PIN);
 
 char ssid[] = "KdG-iDev";            // your network SSID (name)
 char pass[] = "pw";               // your network password
