@@ -1,45 +1,110 @@
 #include <Arduino.h>
 #include <SoftwareSerial.h>
+#include <WiFiEsp.h>
+#include <WiFiEspClient.h>
 
-#define RX_PIN 2
-#define TX_PIN 3
+// Emulate Serial1 on pins 2/3 if not present
+#ifndef HAVE_HWSERIAL1
+#include "SoftwareSerial.h"
+SoftwareSerial espSerial(3, 2); // RX, TX for ESP module
+#endif
 
+// Define pins for the barcode scanner
+#define BARCODE_RX_PIN 4
+#define BARCODE_TX_PIN 5
 
-SoftwareSerial esp(RX_PIN, TX_PIN);
+// Create a SoftwareSerial object for the barcode scanner
+SoftwareSerial barcodeSerial(BARCODE_RX_PIN, BARCODE_TX_PIN);
 
-void sendATCommand(const String& command);
-bool sendData(const String& data);
+char ssid[] = "KdG-iDev";            // your network SSID (name)
+char pass[] = "pw";               // your network password
+int status = WL_IDLE_STATUS;             // the Wifi radio's status
+
+WiFiEspClient client;
 
 void setup() {
+  // initialize serial for debugging
   Serial.begin(9600);
+  // initialize serial for ESP module
+  espSerial.begin(9600);
+  // initialize serial for barcode scanner
+  barcodeSerial.begin(9600);
+  // initialize ESP module
+  // WiFi.init(&espSerial);
+  Serial.println("SIMULATED: Initializing ESP Module");
+  Serial.println("SIMULATED: ESP Module Initialized");
 
-  Serial.println("Initializing ESP-01...");
-  sendATCommand("AT");
-  sendATCommand("AT+CWMODE=1"); // Set Wi-Fi mode to Station
-  sendATCommand("AT+CWJAP=\"RAZERBLADE17\",\"NoAxh9852\""); // Connect to Wi-Fi
-  sendATCommand("AT+CIPSTART=\"TCP\",\"10.140.69.182\",8080"); // Open TCP connection
-  sendATCommand("AT+CWJAP?");
-  sendATCommand("AT+CIPSTATUS"); 
-  sendATCommand("AT+UART_DEF=9600,8,1,0,0");
-  esp.begin(9600);
+  // // check for the presence of the shield
+  // if (WiFi.status() == WL_NO_SHIELD) {
+  //   Serial.println("WiFi shield not present");
+  //   while (true); // don't continue
+  // }
+
+  // // attempt to connect to WiFi network
+  // while (status != WL_CONNECTED) {
+    Serial.print("SIMULATED: Attempting to connect to WPA SSID: ");
+    Serial.println(ssid);
+  //   status = WiFi.begin(ssid, pass);
+  //   // delay(10000);
+  // }
+
+  Serial.println("SIMULATED: Connected to WiFi");
+}
+
+void sendBarcode(const String& barcode) {
+  String path = "/api/barcodes";
+  String contentType = "application/json";
+  String postData = "{\"barcode\":\"" + barcode + "\"}";
+
+  Serial.println("Sending HTTP POST request...");
+
+  if (client.connect("10.134.178.170", 80)) {
+    client.println("POST " + path + " HTTP/1.1");
+    client.println("Host: 10.134.178.170");
+    client.println("Content-Type: " + contentType);
+    client.println("Content-Length: " + postData.length());
+    client.println();
+    client.println(postData);
+
+    // Wait for response
+    while (client.connected()) {
+      if (client.available()) {
+        String line = client.readStringUntil('\n');
+        Serial.println(line);
+        if (line == "\r") {
+          break;
+        }
+      }
+    }
+
+    // Read the response
+    String response = "";
+    while (client.available()) {
+      response += client.readStringUntil('\n');
+    }
+
+    Serial.print("Response: ");
+    Serial.println(response);
+
+    client.stop();
+  } else {
+    Serial.println("Connection failed");
+  }
 }
 
 void loop() {
   static String barcode = "";
-  static unsigned long lastReceived = 0;  
+  static unsigned long lastReceived = 0;
   const unsigned long timeout = 1000;
 
-  while (Serial.available() > 0) {
-    char receivedChar = Serial.read();
+  while (barcodeSerial.available() > 0) {
+    char receivedChar = barcodeSerial.read();
     lastReceived = millis();
 
     if (receivedChar == '\r' || receivedChar == '\n') {
       if (barcode.length() > 0) {
         Serial.println("Sending barcode: " + barcode);
-        sendATCommand("AT+CIPSTATUS");
-        if (!sendData(barcode)) {
-          Serial.println("Failed to send barcode!");
-        }
+        sendBarcode(barcode);
         barcode = "";
       }
     } else {
@@ -51,69 +116,3 @@ void loop() {
     barcode = "";
   }
 }
-
-void sendATCommand(const String& command) {
-  esp.println(command);
-  delay(1000);
-  while (esp.available()) {
-    Serial.write(esp.read()); // Print ESP-01 response to Serial Monitor
-  }
-}
-
-bool sendData(const String& data) {
-  String formattedData = data;
-
-  // Step 1: Send AT+CIPSEND=<length>
-  Serial.println("Sending CIPSEND command...");
-  esp.println("AT+CIPSEND=" + String(formattedData.length()));
-  
-  // Step 2: Wait for ">" prompt
-  unsigned long startTime = millis();
-  while (millis() - startTime < 5000) { // Wait up to 5 seconds
-    if (esp.available()) {
-      String response = esp.readString();
-      Serial.print("Response after CIPSEND: ");
-      Serial.println(response);
-      
-      if (response.indexOf(">") != -1) {
-        Serial.println("Ready to send data...");
-        break; // Ready to send data
-      } else if (response.indexOf("ERROR") != -1) {
-        Serial.println("ESP-01 reported an error during CIPSEND.");
-        return false;
-      }
-    }
-  }
-
-  // If we never see ">", abort
-  if (millis() - startTime >= 5000) {
-    Serial.println("Timeout waiting for '>' prompt.");
-    return false;
-  }
-
-  // Step 3: Send the actual data
-  Serial.println("Sending data: " + formattedData);
-  esp.print(formattedData);
-
-  // Step 4: Wait for "SEND OK"
-  startTime = millis();
-  while (millis() - startTime < 5000) { // Wait up to 5 seconds
-    if (esp.available()) {
-      String response = esp.readString();
-      Serial.print("Response after sending data: ");
-      Serial.println(response);
-
-      if (response.indexOf("SEND OK") != -1) {
-        Serial.println("Data sent successfully.");
-        return true; // Success
-      } else if (response.indexOf("ERROR") != -1) {
-        Serial.println("ESP-01 reported an error after sending data.");
-        return false;
-      }
-    }
-  }
-
-  Serial.println("Timeout waiting for SEND OK.");
-  return false; // Timeout waiting for "SEND OK"
-}
-
