@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -24,16 +25,24 @@ public class BarcodeController {
     public String getHomeView(){
         return "home";
     }
+
     @RequestMapping("/data")
     public String getDataView(Model model){
         List<Barcode> barcodes = barcodeRepository.findAll();
-        model.addAttribute("barcodes",barcodes);
+        model.addAttribute("barcodes", barcodes);
         return "data";
     }
+
     @GetMapping("/add")
     public String getAddView() {
         logger.debug("getting add view");
         return "add";
     }
-}
 
+    @GetMapping("/data/search")
+    public String searchBarcodes(@RequestParam("query") String query, Model model) {
+        List<Barcode> barcodes = barcodeRepository.findByBarcodeContaining(query);
+        model.addAttribute("barcodes", barcodes);
+        return "data";
+    }
+}
