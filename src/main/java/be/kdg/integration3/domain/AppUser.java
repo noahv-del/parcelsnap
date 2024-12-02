@@ -2,7 +2,7 @@ package be.kdg.integration3.domain;
 
 import jakarta.persistence.*;
 @Entity
-public class User {
+public class AppUser {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -10,14 +10,15 @@ public class User {
     @Column(nullable = false, unique = true)
     private String username;
 
+
     @Column(nullable = false)
     private String password;
 
-    @Column(nullable = false)
+    /* @Column(nullable = false)
     private String role; //ROLE_STORE_OWNER, ROLE_CUSTOMER
 
     private String storeName; // Nullable for customers
-
+*/
     public Long getId() {
         return id;
     }
@@ -41,7 +42,7 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
-
+/*
     public String getRole() {
         return role;
     }
@@ -57,4 +58,6 @@ public class User {
     public void setStoreName(String storeName) {
         this.storeName = storeName;
     }
+ */
 }
+
