@@ -38,6 +38,19 @@ public class BarcodeController {
         logger.debug("getting add view");
         return "add";
     }
+    @GetMapping("/login")
+    public String getLoginView(){
+        logger.debug("getting login view");
+        return "login";
+    }
+    @GetMapping("/register")
+    public String getRegisterView(){
+        logger.debug("getting register view");
+        return "register";
+    }
+
+}
+
 
     @GetMapping("/data/search")
     public String searchBarcodes(@RequestParam("query") String query, Model model) {
