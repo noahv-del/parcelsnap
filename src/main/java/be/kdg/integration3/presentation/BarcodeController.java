@@ -48,14 +48,14 @@ public class BarcodeController {
         logger.debug("getting register view");
         return "register";
     }
-
-}
-
-
     @GetMapping("/data/search")
     public String searchBarcodes(@RequestParam("query") String query, Model model) {
         List<Barcode> barcodes = barcodeRepository.findByBarcodeContaining(query);
         model.addAttribute("barcodes", barcodes);
         return "data";
     }
+
 }
+
+
+

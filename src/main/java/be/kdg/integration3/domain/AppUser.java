@@ -14,11 +14,11 @@ public class AppUser {
     @Column(nullable = false)
     private String password;
 
-    /* @Column(nullable = false)
+    @Column(nullable = false)
     private String role; //ROLE_STORE_OWNER, ROLE_CUSTOMER
 
     private String storeName; // Nullable for customers
-*/
+
     public Long getId() {
         return id;
     }
@@ -42,7 +42,7 @@ public class AppUser {
     public void setPassword(String password) {
         this.password = password;
     }
-/*
+
     public String getRole() {
         return role;
     }
@@ -58,6 +58,6 @@ public class AppUser {
     public void setStoreName(String storeName) {
         this.storeName = storeName;
     }
- */
+
 }
 
