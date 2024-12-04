@@ -1,6 +1,7 @@
 package be.kdg.integration3.domain;
 
 import jakarta.persistence.*;
+
 @Entity
 public class AppUser {
     @Id

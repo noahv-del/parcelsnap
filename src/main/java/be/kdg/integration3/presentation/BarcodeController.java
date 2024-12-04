@@ -7,9 +7,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -53,6 +56,15 @@ public class BarcodeController {
         List<Barcode> barcodes = barcodeRepository.findByBarcodeContaining(query);
         model.addAttribute("barcodes", barcodes);
         return "data";
+    }
+
+    @PostMapping("/data/pickup")
+    public String markAsPickedUp(@RequestParam("id") Long id) {
+        barcodeRepository.findById(id).ifPresent(barcode -> {
+            barcode.setPickedUpAt(new Timestamp(System.currentTimeMillis()));
+            barcodeRepository.save(barcode);
+        });
+        return "redirect:/data"; // Redirect to refresh the table view
     }
 
 }

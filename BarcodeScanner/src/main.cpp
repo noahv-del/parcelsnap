@@ -3,52 +3,53 @@
 #include <WiFiEsp.h>
 #include <WiFiEspClient.h>
 
-// Emulate Serial1 on pins 2/3 if not present
-#ifndef HAVE_HWSERIAL1
-#include "SoftwareSerial.h"
-SoftwareSerial espSerial(3, 2); // RX, TX for ESP module
-#endif
+// Create a SoftwareSerial object for the ESP module
+SoftwareSerial espSerial(2, 3); // RX, TX for ESP module
 
-// Define pins for the barcode scanner
-#define BARCODE_RX_PIN 4
-#define BARCODE_TX_PIN 5
-
-// Create a SoftwareSerial object for the barcode scanner
-SoftwareSerial barcodeSerial(BARCODE_RX_PIN, BARCODE_TX_PIN);
-
-char ssid[] = "KdG-iDev";            // your network SSID (name)
-char pass[] = "pw";               // your network password
-int status = WL_IDLE_STATUS;             // the Wifi radio's status
+char ssid[] = "Filip";       // your network SSID (name)
+char pass[] = "1234567f";             // your network password
+int status = WL_IDLE_STATUS;    // WiFi radio's status
 
 WiFiEspClient client;
 
 void setup() {
-  // initialize serial for debugging
+  // Initialize hardware serial for barcode scanner (TX/RX on pins 0 and 1)
   Serial.begin(9600);
-  // initialize serial for ESP module
+
+  // Initialize SoftwareSerial for ESP module
   espSerial.begin(9600);
-  // initialize serial for barcode scanner
-  barcodeSerial.begin(9600);
-  // initialize ESP module
-  // WiFi.init(&espSerial);
-  Serial.println("SIMULATED: Initializing ESP Module");
-  Serial.println("SIMULATED: ESP Module Initialized");
 
-  // // check for the presence of the shield
-  // if (WiFi.status() == WL_NO_SHIELD) {
-  //   Serial.println("WiFi shield not present");
-  //   while (true); // don't continue
-  // }
+  // Initialize ESP module
+  WiFi.init(&espSerial);
 
-  // // attempt to connect to WiFi network
-  // while (status != WL_CONNECTED) {
-    Serial.print("SIMULATED: Attempting to connect to WPA SSID: ");
+  // Check for the presence of the WiFi shield
+  if (WiFi.status() == WL_NO_SHIELD) {
+    Serial.println("WiFi shield not present");
+    while (true); // Don't continue if no shield
+  }
+
+  // Attempt to connect to WiFi network
+  while (status != WL_CONNECTED) {
+    Serial.print("Attempting to connect to WPA SSID: ");
     Serial.println(ssid);
-  //   status = WiFi.begin(ssid, pass);
-  //   // delay(10000);
-  // }
+    status = WiFi.begin(ssid, pass);
+    delay(10000); // Wait for connection
+  }
 
-  Serial.println("SIMULATED: Connected to WiFi");
+  Serial.println("Connected to WiFi");
+
+  // Retrieve and print the MAC address
+  uint8_t mac[6]; // Array to store the MAC address
+  WiFi.macAddress(mac);
+
+  Serial.print("MAC Address: ");
+  for (int i = 0; i < 6; i++) {
+    if (i > 0) {
+      Serial.print(":");
+    }
+    Serial.print(mac[i], HEX); // Print each byte in hexadecimal
+  }
+  Serial.println();
 }
 
 void sendBarcode(const String& barcode) {
@@ -97,8 +98,9 @@ void loop() {
   static unsigned long lastReceived = 0;
   const unsigned long timeout = 1000;
 
-  while (barcodeSerial.available() > 0) {
-    char receivedChar = barcodeSerial.read();
+  // Use hardware Serial (pins 0 and 1) for barcode scanner communication
+  while (Serial.available() > 0) {
+    char receivedChar = Serial.read();
     lastReceived = millis();
 
     if (receivedChar == '\r' || receivedChar == '\n') {
