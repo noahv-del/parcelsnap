@@ -20,6 +20,16 @@ public class AppUser {
 
     private String storeName; // Nullable for customers
 
+    private String profileImagePath;
+
+    public String getProfileImagePath() {
+        return profileImagePath;
+    }
+
+    public void setProfileImagePath(String profileImagePath) {
+        this.profileImagePath = profileImagePath;
+    }
+
     public Long getId() {
         return id;
     }
