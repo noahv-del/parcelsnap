@@ -32,8 +32,9 @@ public class SecurityConfig{
     @Bean
     public AuthenticationProvider authenticationProvider(PasswordEncoder passwordEncoder){
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        System.out.println(userService);
         provider.setUserDetailsService(userService);
-        provider.setPasswordEncoder(passwordEncoder());
+        provider.setPasswordEncoder(passwordEncoder);
         return provider;
     }
     @Bean
@@ -42,9 +43,11 @@ public class SecurityConfig{
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(httpForm->{
             httpForm.loginPage("/login").permitAll();
+            httpForm.defaultSuccessUrl("/data", true);
+
         })
                 .authorizeHttpRequests(registry->{
-                    registry.requestMatchers("/register","/webjars/**").permitAll();
+                    registry.requestMatchers("/","/home","/register","/webjars/**").permitAll();
                     registry.anyRequest().authenticated();
                 })
                 .build();

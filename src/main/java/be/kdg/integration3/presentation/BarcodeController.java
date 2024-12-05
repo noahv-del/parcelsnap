@@ -4,6 +4,8 @@ import be.kdg.integration3.domain.Barcode;
 import be.kdg.integration3.repository.BarcodeRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,8 +26,13 @@ public class BarcodeController {
         this.barcodeRepository = barcodeRepository;
     }
 
-    @RequestMapping("/")
-    public String getHomeView(){
+    @GetMapping("/home")
+    public String mainPage() {
+        return "home";
+    }
+
+    @GetMapping("/")
+    public String homePage() {
         return "home";
     }
 
@@ -33,6 +40,8 @@ public class BarcodeController {
     public String getDataView(Model model){
         List<Barcode> barcodes = barcodeRepository.findAll();
         model.addAttribute("barcodes", barcodes);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        System.out.println("Authentication: " + auth);
         return "data";
     }
 

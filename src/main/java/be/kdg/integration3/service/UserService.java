@@ -15,20 +15,23 @@ import java.util.Optional;
 @Service
 public class UserService implements UserDetailsService {
     private final UserRepository repository;
+
     public UserService(UserRepository repository){
         this.repository = repository;
     }
+
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Optional<AppUser> user = repository.findByUsername(username); // allows user to be empty
-        if(user.isPresent()){
-            var userObj = user.get();
-            return User.builder()
-                    .username(userObj.getUsername())
-                    .password(userObj.getPassword())
-                    .build();
-        }else {
-            throw new UsernameNotFoundException(username);
-        }
+        AppUser user = repository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
+
+        System.out.println(user.getUsername());
+        // Create and return a Spring Security User object
+        return User.builder()
+                .username(user.getUsername())
+                .password(user.getPassword())
+                .roles(user.getRole())
+                .build();
+
     }
 }
