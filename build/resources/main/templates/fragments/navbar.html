@@ -17,18 +17,22 @@
                 <!-- Show Username if Logged In -->
                 <div class="ms-auto d-flex align-items-center">
                     <!-- User Dropdown (if logged in) -->
-                    <div class="dropdown" th:if="${#authentication != null and #authentication.principal instanceof T(org.springframework.security.core.userdetails.User)}">
+                    <div class="dropdown" th:if="${#authentication != null and #authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails)}">
                         <a class="nav-link dropdown-toggle" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                             <strong th:text="${#authentication.principal.username}" style="color: black;"></strong>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                            <li><a class="dropdown-item" href="/profile">Profile</a></li>
-                            <li><a class="dropdown-item" th:href="@{/logout}">Logout</a></li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{'/profile/' + ${#authentication.principal.id}}">Profile</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/logout}">Logout</a>
+                            </li>
                         </ul>
                     </div>
 
                     <!-- Login and Sign-Up Links (if not logged in) -->
-                    <div th:if="${#authentication == null or not (#authentication.principal instanceof T(org.springframework.security.core.userdetails.User))}">
+                    <div th:if="${#authentication == null or not (#authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails))}">
                         <a class="btn btn-outline-primary me-2" th:href="@{/login}">Login</a>
                         <a class="btn btn-outline-success" th:href="@{/register}">Sign Up</a>
                     </div>

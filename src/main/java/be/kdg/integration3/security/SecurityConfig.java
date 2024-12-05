@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @EnableWebSecurity
@@ -55,6 +56,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(registry -> {
                     registry
                             .requestMatchers("/", "/home", "/register", "/webjars/**").permitAll(); // Public endpoints
+                    registry
+                            .requestMatchers(HttpMethod.POST, "/profile/*/upload-image").permitAll()  // Allow POST requests for image upload (for any user ID)
+                            .requestMatchers("/images/user/**").permitAll(); // Allow access to uploaded images
                     registry.anyRequest().authenticated(); // Secure all other endpoints
                 })
                 .build();
