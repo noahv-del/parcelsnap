@@ -8,47 +8,58 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @EnableWebSecurity
-public class SecurityConfig{
+public class SecurityConfig {
+
     private final UserService userService;
-    public SecurityConfig(UserService userService){
-        this.userService = userService;
+
+    public SecurityConfig(UserService userService) {
+        this.userService = userService; // Injects the UserService which implements UserDetailsService
     }
 
+    /**
+     * Define a password encoder (BCrypt is recommended for hashing passwords).
+     */
     @Bean
-    public UserDetailsService userDetailsService(){
-        return userService;
-    }
-    @Bean
-    PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
+    /**
+     * Configure the authentication provider to use the custom UserDetailsService.
+     */
     @Bean
-    public AuthenticationProvider authenticationProvider(PasswordEncoder passwordEncoder){
+    public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        System.out.println(userService);
-        provider.setUserDetailsService(userService);
-        provider.setPasswordEncoder(passwordEncoder);
+        provider.setUserDetailsService(userService); // Explicitly use the userService as a UserDetailsService
+        provider.setPasswordEncoder(passwordEncoder());
         return provider;
     }
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception{
-        return httpSecurity
-                .csrf(AbstractHttpConfigurer::disable)
-                .formLogin(httpForm->{
-            httpForm.loginPage("/login").permitAll();
-            httpForm.defaultSuccessUrl("/data", true);
 
-        })
-                .authorizeHttpRequests(registry->{
-                    registry.requestMatchers("/","/home","/register","/webjars/**").permitAll();
-                    registry.anyRequest().authenticated();
+    /**
+     * Configure the security filter chain.
+     */
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
+        return httpSecurity
+                .csrf(AbstractHttpConfigurer::disable) // Disable CSRF for simplicity (not recommended in production)
+                .formLogin(httpForm -> {
+                    httpForm.loginPage("/login").permitAll(); // Define custom login page
+                    httpForm.defaultSuccessUrl("/data", true); // Redirect after successful login
+                })
+                .authorizeHttpRequests(registry -> {
+                    registry
+                            .requestMatchers("/", "/home", "/register", "/webjars/**").permitAll(); // Public endpoints
+                    registry
+                            .requestMatchers(HttpMethod.POST, "/profile/*/upload-image").permitAll()  // Allow POST requests for image upload (for any user ID)
+                            .requestMatchers("/images/user/**").permitAll(); // Allow access to uploaded images
+                    registry.anyRequest().authenticated(); // Secure all other endpoints
                 })
                 .build();
     }
