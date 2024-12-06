@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>Data</title>
     <!-- Bootstrap CSS -->
-    <link th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}" rel="stylesheet" />
+    <link th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}" rel="stylesheet"/>
     <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
 </head>
 <body>
@@ -16,7 +16,7 @@
     <!-- Search Form -->
     <form th:action="@{/data/search}" method="get" class="mb-4">
         <div class="input-group">
-            <input type="text" name="query" class="form-control" placeholder="Search for a barcode" />
+            <input type="text" name="query" class="form-control" placeholder="Search for a barcode"/>
             <button type="submit" class="btn btn-primary">Search</button>
         </div>
     </form>
@@ -27,22 +27,29 @@
             <th>ID</th>
             <th>Barcode</th>
             <th>Created At</th>
+            <th>Actions</th>
         </tr>
         </thead>
         <tbody>
-        <!-- Thymeleaf Loop -->
         <tr th:each="code : ${barcodes}">
             <td th:text="${code.id}"></td>
             <td th:text="${code.barcode}"></td>
             <td th:text="${code.createdAt != null ? #dates.format(code.createdAt, 'yyyy-MM-dd HH:mm:ss') : 'N/A'}"></td>
             <td>
+                <!-- Details Button -->
+                <button type="button" class="btn btn-info btn-details" data-id="${code.id}">
+                    Details
+                </button>
+
+                <!-- Pick Up Functionality -->
                 <div th:if="${code.pickedUpAt == null}">
                     <form th:action="@{/data/pickup}" method="post">
-                        <input type="hidden" name="id" th:value="${code.id}" />
+                        <input type="hidden" name="id" th:value="${code.id}"/>
                         <button type="submit" class="btn btn-success">Pick Up</button>
                     </form>
                 </div>
                 <div th:if="${code.pickedUpAt != null}">
+                    <span>Picked up at: </span>
                     <span th:text="${#dates.format(code.pickedUpAt, 'yyyy-MM-dd HH:mm:ss')}"></span>
                 </div>
             </td>
@@ -50,5 +57,59 @@
         </tbody>
     </table>
 </div>
+
+<!-- Shipment Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailsModalLabel">Shipment Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Barcode:</strong> <span id="modal-barcode"></span></p>
+                <p><strong>Shipment ID:</strong> <span id="modal-shipment-id"></span></p>
+                <p><strong>Database ID:</strong> <span id="modal-database-id"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const detailsButtons = document.querySelectorAll('.btn-details');
+
+        detailsButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const id = this.getAttribute('data-id'); // Fetch the ID from the button's attribute
+
+                // Fetch shipment details from the server
+                fetch(`/api/shipments/details/${id}`)
+                    .then(response => {
+                        if (!response.ok) throw new Error("Failed to fetch shipment details");
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Populate the modal with shipment data
+                        document.getElementById('modal-barcode').innerText = data.barcode;
+                        document.getElementById('modal-shipment-id').innerText = data.shipmentId;
+                        document.getElementById('modal-database-id').innerText = data.id;
+
+                        // Show the modal
+                        const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
+                        modal.show();
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        alert("Failed to load shipment details.");
+                    });
+            });
+        });
+    });
+</script>
+
 </body>
 </html>
