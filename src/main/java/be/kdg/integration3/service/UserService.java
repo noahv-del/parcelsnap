@@ -3,6 +3,7 @@ package be.kdg.integration3.service;
 import be.kdg.integration3.domain.AppUser;
 import be.kdg.integration3.repository.UserRepository;
 import be.kdg.integration3.security.CustomUserDetails;
+import jakarta.servlet.ServletContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,7 @@ public class UserService implements org.springframework.security.core.userdetail
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository repository;
-    private final String UPLOAD_DIR = "uploads/images/user/";
+    private final String UPLOAD_DIR = "resources/static/images";
 
     @Autowired
     public UserService(UserRepository repository) {
@@ -47,6 +48,9 @@ public class UserService implements org.springframework.security.core.userdetail
     /**
      * Save a user's profile with the uploaded image.
      */
+    /**
+     * Save a user's profile with the uploaded image.
+     */
     public AppUser saveUserWithImage(AppUser appUser, MultipartFile profileImage) throws IOException {
         logger.debug("Attempting to save user with ID: {} and profile image.", appUser.getId());
 
@@ -63,8 +67,11 @@ public class UserService implements org.springframework.security.core.userdetail
             String fileName = appUser.getUsername() + "_" + profileImage.getOriginalFilename();
             logger.debug("Generated file name: {}", fileName);
 
+            // Resolve the upload directory relative to the application root
+            Path uploadPath = Paths.get(System.getProperty("user.dir"), "uploads", "images", "user").toAbsolutePath();
+            logger.debug("Resolved upload path: {}", uploadPath);
+
             // Create the directory if it does not exist
-            Path uploadPath = Paths.get(UPLOAD_DIR);
             if (!Files.exists(uploadPath)) {
                 logger.debug("Creating directory at: {}", uploadPath.toString());
                 Files.createDirectories(uploadPath);
@@ -73,10 +80,15 @@ public class UserService implements org.springframework.security.core.userdetail
             // Save the image to the file system
             Path destinationPath = uploadPath.resolve(fileName);
             logger.debug("Saving file to: {}", destinationPath.toString());
-            profileImage.transferTo(destinationPath.toFile());
+            try {
+                profileImage.transferTo(destinationPath.toFile());
+            } catch (IOException e) {
+                logger.error("Failed to save file: {}", destinationPath.toString(), e);
+                throw new RuntimeException("Failed to save file. Please try again.", e);
+            }
 
-            // Set the file path in the user's profile
-            appUser.setProfileImagePath("/images/user/" + fileName);
+            // Set the relative file path in the user's profile (e.g., "uploads/images/user/filename.jpg")
+            appUser.setProfileImagePath("uploads/images/user/" + fileName);
             logger.debug("Profile image path set: {}", appUser.getProfileImagePath());
         } else {
             logger.warn("No profile image provided for user with ID: {}", appUser.getId());
@@ -87,6 +99,7 @@ public class UserService implements org.springframework.security.core.userdetail
         logger.debug("User saved with ID: {}", savedUser.getId());
         return savedUser;
     }
+
 
     /**
      * Find a user by ID.
