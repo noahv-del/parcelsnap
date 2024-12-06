@@ -88,7 +88,7 @@ public class UserService implements org.springframework.security.core.userdetail
             }
 
             // Set the relative file path in the user's profile (e.g., "uploads/images/user/filename.jpg")
-            appUser.setProfileImagePath("uploads/images/user/" + fileName);
+            appUser.setProfileImagePath("/images/user/" + fileName);
             logger.debug("Profile image path set: {}", appUser.getProfileImagePath());
         } else {
             logger.warn("No profile image provided for user with ID: {}", appUser.getId());
