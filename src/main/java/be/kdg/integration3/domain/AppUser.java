@@ -23,8 +23,7 @@ public class AppUser {
     private String profileImagePath;
 
     public String getProfileImagePath() {
-        return profileImagePath;
-    }
+        return profileImagePath != null ? profileImagePath : "/images/user/user_default.png";    }
 
     public void setProfileImagePath(String profileImagePath) {
         this.profileImagePath = profileImagePath;

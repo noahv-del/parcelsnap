@@ -23,34 +23,25 @@ public class ProfileController {
         this.userService = userService;
     }
 
-    /**
-     * Display the profile page for the logged-in user or another authorized user.
-     */
     @GetMapping("/{id}")
     public String getProfile(@PathVariable Long id,
                              @AuthenticationPrincipal CustomUserDetails currentUser,
                              Model model) {
-        // Check if the logged-in user matches the requested profile ID
         if (!currentUser.getId().equals(id)) {
-            throw new RuntimeException("Unauthorized access to profile");
+            return "redirect:/error?unauthorized=true";
         }
 
-        // Fetch the user by ID
         AppUser user = userService.getUserById(id).orElseThrow(() -> new RuntimeException("User not found"));
         model.addAttribute("user", user);
         return "profile";
     }
 
-    /**
-     * Handle profile image upload for a user.
-     */
     @PostMapping("/{id}/upload-image")
     public String uploadImage(@PathVariable Long id,
                               @AuthenticationPrincipal CustomUserDetails currentUser,
                               @RequestParam("profileImage") MultipartFile profileImage) {
-        // Check if the logged-in user matches the requested profile ID
         if (!currentUser.getId().equals(id)) {
-            throw new RuntimeException("Unauthorized access to profile image upload");
+            return "redirect:/error?unauthorized=true";
         }
 
         AppUser user = userService.getUserById(id).orElseThrow(() -> new RuntimeException("User not found"));

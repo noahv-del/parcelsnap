@@ -7,7 +7,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 
 public class CustomUserDetails implements UserDetails {
-
+    private String profileImagePath;
     private final AppUser appUser;
 
     public CustomUserDetails(AppUser appUser) {
@@ -53,6 +53,9 @@ public class CustomUserDetails implements UserDetails {
     // Add custom method to retrieve the id
     public Long getId() {
         return appUser.getId();
+    }
+    public String getProfileImagePath() {
+        return (profileImagePath != null) ? profileImagePath : "/images/user/user_default.png";
     }
 
 }
