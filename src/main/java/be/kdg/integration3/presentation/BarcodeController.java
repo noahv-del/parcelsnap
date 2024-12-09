@@ -108,6 +108,17 @@ public class BarcodeController {
         barcodeRepository.findById(id).ifPresent(barcode -> {
             barcode.setPickedUpAt(new Timestamp(System.currentTimeMillis()));
             barcodeRepository.save(barcode);
+            logger.info("Marked barcode as picked up: {}", barcode);
+
+
+            //moving to backup just for the data analysis will use barcode table in the future
+            BackupBarcode backup = new BackupBarcode();
+            backup.setId(barcode.getId());
+            backup.setBarcode(barcode.getBarcode());
+            backup.setCreatedAt(barcode.getCreatedAt());
+            backup.setPickedUpAt(barcode.getPickedUpAt());
+            backupBarcodeRepository.save(backup);
+            logger.info("Moved barcode to backup: {}", backup);
         });
         return "redirect:/data"; // Redirect to refresh the table view
     }
@@ -158,6 +169,8 @@ public class BarcodeController {
 
         return "redirect:/data";
     }
+
+
 
 
 
