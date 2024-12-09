@@ -1,13 +1,13 @@
 
-package be.kdg.integration3;
+    package be.kdg.integration3;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootApplication
-public class BarcodeApplication {
+    @SpringBootApplication
+    public class BarcodeApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(BarcodeApplication.class, args);
+        public static void main(String[] args) {
+            SpringApplication.run(BarcodeApplication.class, args);
+        }
     }
-}

@@ -19,6 +19,9 @@ public class Barcode {
     @Column(nullable = false)
     private Timestamp created_at;
 
+    @Column (nullable = true)
+    private Timestamp pickedUpAt;
+
     // Getters and Setters
 
     public Long getId() {
@@ -43,5 +46,13 @@ public class Barcode {
 
     public void setCreatedAt(Timestamp created_at) {
         this.created_at = created_at;
+    }
+
+    public Timestamp getPickedUpAt() {
+        return pickedUpAt;
+    }
+
+    public void setPickedUpAt(Timestamp pickedUpAt) {
+        this.pickedUpAt = pickedUpAt;
     }
 }

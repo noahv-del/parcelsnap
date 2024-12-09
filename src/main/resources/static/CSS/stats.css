@@ -1,0 +1,16 @@
+.chart-container {
+    position: relative;
+    margin: auto;
+    height: 60vh;
+    width: 80%;
+}
+.live-label {
+    color: red;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 20px;
+    display: block;
+    position: relative;
+    width: 100%;
+    margin-left: 18px;
+}

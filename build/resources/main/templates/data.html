@@ -19,6 +19,7 @@
             <th>ID</th>
             <th>Barcode</th>
             <th>Created At</th>
+            <th>Actions</th>
         </tr>
         </thead>
         <tbody>
@@ -27,6 +28,11 @@
             <td th:text="${code.id}"></td>
             <td th:text="${code.barcode}"></td>
             <td th:text="${code.createdAt != null ? #dates.format(code.createdAt, 'yyyy-MM-dd HH:mm:ss') : 'N/A'}"></td>
+            <td>
+                <form th:action="@{/delete/{id}(id=${code.id})}" method="post">
+                    <button type="submit" class="btn btn-danger">✖</button>
+                </form>
+            </td>
         </tr>
 
         </tbody>
