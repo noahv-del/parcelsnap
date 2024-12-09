@@ -14,8 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -129,48 +128,21 @@ public class BarcodeController {
         return "redirect:/data"; // Redirect to your data page
     }
 
-//    @PostMapping("/delete/{id}")
-//    public String deleteBarcode(@PathVariable Long id) {
-//            logger.info("Attempting to delete barcode with ID: {}", id);
-//
-//
-//            //fetching the barcode from the database by its id
-//            Barcode barcode = barcodeRepository.findById(id)
-//                    .orElseThrow(() -> new IllegalArgumentException("Invalid barcode ID"));
-//
-//            logger.info("Deleting barcode with ID: {}, Barcode: {}", barcode.getId(), barcode.getBarcode());
-//
-//            //updating pickedUpAt timestamp for stats
-//            barcode.setPickedUpAt(new Timestamp(new Date().getTime()));
-//            logger.info("Picked-up timestamp: {}", barcode.getPickedUpAt());
-//
-//            //saving the barcode with the updated pickedUpAt
-//            barcodeRepository.save(barcode);
-//
-//            //delete the barcode from the dataBase (make a separate list of these)?
-//            barcodeRepository.delete(barcode);
-//
-//            logger.info("Successfully deleted barcode and redirecting to /data");
-//            return "redirect:/data";
-//
-//    }
-
-
-
-
-
     @PostMapping("/delete/{id}")
-    public String deleteBarcode(@PathVariable Long id) {
+    public String handleBarcodeDeletion(@PathVariable Long id) {
         logger.info("Attempting to delete barcode with ID: {}", id);
 
         // Fetch the barcode
         Barcode barcode = barcodeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid barcode ID"));
 
+        logger.info("Fetched barcode: {}", barcode);
+
         // Update pickedUpAt timestamp
         barcode.setPickedUpAt(new Timestamp(System.currentTimeMillis()));
+        logger.info("Updated picked-up timestamp: {}", barcode.getPickedUpAt());
 
-        // Save to BackupBarcode table
+        // Save barcode to backup repository
         BackupBarcode backup = new BackupBarcode();
         backup.setId(barcode.getId());
         backup.setBarcode(barcode.getBarcode());
@@ -178,23 +150,12 @@ public class BarcodeController {
         backup.setPickedUpAt(barcode.getPickedUpAt());
         backupBarcodeRepository.save(backup);
 
-        logger.info("Moved to backup: {}", backup);
+        logger.info("Moved barcode to backup: {}", backup);
 
-        // Delete from main Barcode table
+        // Delete barcode from main repository
         barcodeRepository.delete(barcode);
-        logger.info("Successfully deleted barcode with ID: {}", id);
+        logger.info("Deleted barcode with ID: {}", id);
 
-        return "redirect:/data";
-    }
-
-    @PostMapping("/api/barcodes")
-    public String addBarcode(@RequestBody BarcodeRequest request) {
-        Barcode barcode = new Barcode();
-        barcode.setBarcode(request.getBarcode());
-        barcode.setCreatedAt(new Timestamp(System.currentTimeMillis()));
-        barcodeRepository.save(barcode);
-
-        logger.info("Barcode added successfully: {}", barcode);
         return "redirect:/data";
     }
 
