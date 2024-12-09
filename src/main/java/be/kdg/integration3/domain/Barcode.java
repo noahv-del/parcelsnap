@@ -16,7 +16,7 @@ public class Barcode {
     @Column(nullable = false)
     private String barcode;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Timestamp created_at;
 
     @Column(name = "picked_up_at",nullable = true)

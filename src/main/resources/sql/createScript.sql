@@ -14,8 +14,8 @@
 );
 
 
-SELECT * FROM barcode order by 1;
-SELECT * FROM backup_barcode order by 1;
+SELECT * FROM barcode where id = 107 order by 1 ;
+SELECT * FROM backup_barcode where id = 107  order by 1;
 
 SELECT * FROM barcode WHERE created_at BETWEEN '2024-12-05 00:00:00' AND '2024-12-05 23:59:59';
 
