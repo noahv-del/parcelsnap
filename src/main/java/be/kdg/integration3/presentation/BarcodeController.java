@@ -27,7 +27,7 @@ public class BarcodeController {
 
     private final Logger logger = LoggerFactory.getLogger(BarcodeController.class);
 
-    public BarcodeController(BarcodeRepository barcodeRepository) {
+    public BarcodeController(BarcodeRepository barcodeRepository, ShipmentRepo shipmentRepo) {
         this.barcodeRepository = barcodeRepository;
         this.shipmentRepo = shipmentRepo;
     }
@@ -60,8 +60,7 @@ public class BarcodeController {
         return "data";
     }
 
-        return "data"; // Return the name of the template that displays the data
-    }
+
 
     /**
      * Add barcode page view
