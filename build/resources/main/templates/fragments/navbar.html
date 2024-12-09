@@ -4,31 +4,47 @@
 <div th:fragment="navbar">
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container-fluid">
+            <!-- Brand -->
             <a class="navbar-brand" href="/">ParcelSnap</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
+            <!-- Navbar Links -->
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav">
-                    <li class="nav-item"><a class="nav-link" href="/data">View Barcodes</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/add">Add Barcode</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/data">View Barcodes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/add">Add Barcode</a>
+                    </li>
                 </ul>
 
-                <!-- Show Username if Logged In -->
+                <!-- Right-aligned User Options -->
                 <div class="ms-auto d-flex align-items-center">
-                    <!-- User Dropdown (if logged in) -->
-                    <div class="dropdown" th:if="${#authentication != null and #authentication.principal instanceof T(org.springframework.security.core.userdetails.User)}">
+                    <!-- Dropdown for Logged-In Users -->
+                    <div th:if="${#authentication != null and #authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails)}">
+                        <!-- Cant get this shite to work
+                        <img th:src="${user.profileImagePath}"
+                             alt="Profile Picture"
+                             class="img-thumbnail rounded-circle"
+                             style="width: 50px; height: 50px; object-fit: cover;">-->
                         <a class="nav-link dropdown-toggle" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                             <strong th:text="${#authentication.principal.username}" style="color: black;"></strong>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                            <li><a class="dropdown-item" href="/profile">Profile</a></li>
-                            <li><a class="dropdown-item" th:href="@{/logout}">Logout</a></li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{'/profile/' + ${#authentication.principal.id}}">Profile</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/logout}">Logout</a>
+                            </li>
                         </ul>
                     </div>
 
-                    <!-- Login and Sign-Up Links (if not logged in) -->
-                    <div th:if="${#authentication == null or not (#authentication.principal instanceof T(org.springframework.security.core.userdetails.User))}">
+                    <!-- Login/Sign-Up for Guests -->
+                    <div th:if="${#authentication == null or not (#authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails))}">
                         <a class="btn btn-outline-primary me-2" th:href="@{/login}">Login</a>
                         <a class="btn btn-outline-success" th:href="@{/register}">Sign Up</a>
                     </div>
