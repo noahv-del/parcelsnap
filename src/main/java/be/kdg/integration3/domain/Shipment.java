@@ -11,6 +11,7 @@ public class Shipment {
 
     private String barcode;
 
+    private Long shipmentId;
     // Getters and setters
     public Long getId() {
         return id;
@@ -27,5 +28,13 @@ public class Shipment {
 
     public void setBarcode(String barcode) {
         this.barcode = barcode;
+    }
+
+    public Long getShipmentId() {
+        return shipmentId;
+    }
+
+    public void setShipmentId(Long shipmentId) {
+        this.shipmentId = shipmentId;
     }
 }

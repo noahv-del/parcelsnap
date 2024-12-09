@@ -1,0 +1,6 @@
+# Gradle and build files
+.gradle/
+build/
+
+# Java compiled files
+*.class

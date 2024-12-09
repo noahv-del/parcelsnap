@@ -1,29 +1,32 @@
 package be.kdg.integration3.presentation;
 
 import be.kdg.integration3.domain.Barcode;
+import be.kdg.integration3.domain.Shipment;
 import be.kdg.integration3.repository.BarcodeRepository;
+import be.kdg.integration3.repository.ShipmentRepo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class BarcodeController {
     private final BarcodeRepository barcodeRepository;
+    private final ShipmentRepo shipmentRepo;
+
     private final Logger logger = LoggerFactory.getLogger(BarcodeController.class);
 
-    public BarcodeController(BarcodeRepository barcodeRepository) {
+    public BarcodeController(BarcodeRepository barcodeRepository, ShipmentRepo shipmentRepo) {
         this.barcodeRepository = barcodeRepository;
+        this.shipmentRepo = shipmentRepo;
     }
 
     @GetMapping("/home")
@@ -75,7 +78,17 @@ public class BarcodeController {
         });
         return "redirect:/data"; // Redirect to refresh the table view
     }
-
+    @GetMapping("/shipments/details/{id}")
+    public String getShipmentDetails(@PathVariable long id, Model model) {
+        Optional<Shipment> shipment = shipmentRepo.findById(id);
+        if (shipment.isPresent()) {
+            model.addAttribute("shipment", shipment.get());
+        } else {
+            // Handle case where shipment is not found (optional: display an error page)
+            throw new RuntimeException("Shipment not found for id " + id);
+        }
+        return "details"; // Thymeleaf template name
+    }
 }
 
 
