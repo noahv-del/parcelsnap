@@ -19,7 +19,7 @@ public class Barcode {
     @Column(nullable = false)
     private Timestamp created_at;
 
-    @Column(name = "picked_up_at",nullable = true)
+    @Column(name = "picked_up_at")
     private Timestamp pickedUpAt;
 
     // Getters and Setters
@@ -48,11 +48,7 @@ public class Barcode {
         this.created_at = created_at;
     }
 
-    public Timestamp getPickedUpAt() {
-        return pickedUpAt;
-    }
+    public Timestamp getPickedUpAt() { return pickedUpAt; }
 
-    public void setPickedUpAt(Timestamp pickedUpAt) {
-        this.pickedUpAt = pickedUpAt;
-    }
+    public void setPickedUpAt(Timestamp pickedUpAt) { this.pickedUpAt = pickedUpAt; }
 }
