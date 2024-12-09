@@ -14,9 +14,16 @@
 
     <div class="card">
         <div class="card-body">
-            <p><strong>ID:</strong> <span th:text="${shipment.id}"></span></p>
-            <p><strong>Barcode:</strong> <span th:text="${shipment.barcode}"></span></p>
-            <p><strong>Shipping id:</strong> <span th:text="${shipment.shipmentId}"></span></p>
+            <div th:if="${shipment != null}">
+                <!-- Shipment Details -->
+                <p><strong>ID:</strong> <span th:text="${shipment.id}"></span></p>
+                <p><strong>Barcode:</strong> <span th:text="${shipment.barcode}"></span></p>
+                <p><strong>Shipment ID:</strong> <span th:text="${shipment.shipmentId}"></span></p>
+            </div>
+
+            <div th:if="${shipment == null}">
+                <p class="text-danger" th:text="${errorMessage}">Shipment not found.</p>
+            </div>
         </div>
     </div>
 

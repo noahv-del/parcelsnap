@@ -117,10 +117,10 @@ public class BarcodeController {
         if (shipment.isPresent()) {
             model.addAttribute("shipment", shipment.get());
         } else {
-            // Handle case where shipment is not found (optional: display an error page)
-            throw new RuntimeException("Shipment not found for id " + id);
+            model.addAttribute("shipment", null);
+            model.addAttribute("errorMessage", "Shipment not found for the given barcode.");
         }
-        return "details"; // Thymeleaf template name
+        return "details";
     }
 
     @GetMapping("/")
