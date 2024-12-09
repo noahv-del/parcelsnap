@@ -20,6 +20,15 @@ public class AppUser {
 
     private String storeName; // Nullable for customers
 
+    private String profileImagePath;
+
+    public String getProfileImagePath() {
+        return profileImagePath != null ? profileImagePath : "/images/user/user_default.png";    }
+
+    public void setProfileImagePath(String profileImagePath) {
+        this.profileImagePath = profileImagePath;
+    }
+
     public Long getId() {
         return id;
     }
