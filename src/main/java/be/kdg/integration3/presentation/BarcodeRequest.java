@@ -11,3 +11,4 @@ public class BarcodeRequest {
         this.barcode = barcode;
     }
 }
+

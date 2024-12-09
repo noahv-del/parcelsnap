@@ -4,6 +4,7 @@ import be.kdg.integration3.processor.DataProcessor;
 import be.kdg.integration3.repository.BarcodeRepository;
 import be.kdg.integration3.domain.Barcode;
 import be.kdg.integration3.service.ProcessorFactory;
+import be.kdg.integration3.service.ShippingService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -18,9 +19,11 @@ import java.util.Map;
 public class BarcodeRestController {
     private final BarcodeRepository barcodeRepository;
     private final Logger logger = LoggerFactory.getLogger(BarcodeRestController.class);
+    private final ShippingService shippingService;
 
-    public BarcodeRestController(BarcodeRepository barcodeRepository) {
+    public BarcodeRestController(BarcodeRepository barcodeRepository, ShippingService shippingService) {
         this.barcodeRepository = barcodeRepository;
+        this.shippingService = shippingService;
     }
 
     @PostMapping(consumes = "application/json") // Process JSON request
@@ -54,5 +57,11 @@ public class BarcodeRestController {
         // Return redirect response to /data
         return "redirect:/data";
     }
-
+    @PostMapping
+    public String receiveBarcode(@RequestBody BarcodeRequest barcodeRequest) {
+        String barcode = barcodeRequest.getBarcode();
+        String apiKey = "AUN57GCV0kKexBtPbMJwPk0LvwxzSS9O";
+        shippingService.fetchAndSaveShipment(apiKey, barcode);
+        return "Barcode processed successfully: " + barcode;
+    }
 }

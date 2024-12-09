@@ -2,30 +2,34 @@ package be.kdg.integration3.presentation;
 
 import be.kdg.integration3.security.CustomUserDetails;
 import be.kdg.integration3.domain.Barcode;
+import be.kdg.integration3.domain.Shipment;
 import be.kdg.integration3.repository.BarcodeRepository;
 import be.kdg.integration3.service.UserService;
+import be.kdg.integration3.repository.ShipmentRepo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class BarcodeController {
 
     private final BarcodeRepository barcodeRepository;
-    private final UserService userService;
+    private final ShipmentRepo shipmentRepo;
+
     private final Logger logger = LoggerFactory.getLogger(BarcodeController.class);
 
-    public BarcodeController(BarcodeRepository barcodeRepository, UserService userService) {
+    public BarcodeController(BarcodeRepository barcodeRepository) {
         this.barcodeRepository = barcodeRepository;
-        this.userService = userService;
+        this.shipmentRepo = shipmentRepo;
     }
 
     /**
@@ -48,14 +52,13 @@ public class BarcodeController {
      * Data view - shows all barcodes
      */
     @RequestMapping("/data")
-    public String getDataView(Model model, @AuthenticationPrincipal CustomUserDetails currentUser) {
+    public String getDataView(Model model){
         List<Barcode> barcodes = barcodeRepository.findAll();
         model.addAttribute("barcodes", barcodes);
-
-        // Add current user details to the model (including profile image)
-        if (currentUser != null) {
-            model.addAttribute("currentUser", currentUser);
-        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        System.out.println("Authentication: " + auth);
+        return "data";
+    }
 
         return "data"; // Return the name of the template that displays the data
     }
@@ -73,7 +76,7 @@ public class BarcodeController {
      * Login page view
      */
     @GetMapping("/login")
-    public String getLoginView() {
+    public String getLoginView(){
         logger.debug("getting login view");
         return "login";
     }
@@ -82,7 +85,7 @@ public class BarcodeController {
      * Register page view
      */
     @GetMapping("/register")
-    public String getRegisterView() {
+    public String getRegisterView(){
         logger.debug("getting register view");
         return "register";
     }
@@ -94,7 +97,7 @@ public class BarcodeController {
     public String searchBarcodes(@RequestParam("query") String query, Model model) {
         List<Barcode> barcodes = barcodeRepository.findByBarcodeContaining(query);
         model.addAttribute("barcodes", barcodes);
-        return "data"; // Return the template displaying the search results
+        return "data";
     }
 
     /**
@@ -103,9 +106,23 @@ public class BarcodeController {
     @PostMapping("/data/pickup")
     public String markAsPickedUp(@RequestParam("id") Long id) {
         barcodeRepository.findById(id).ifPresent(barcode -> {
-            barcode.setPickedUpAt(new java.sql.Timestamp(System.currentTimeMillis()));
+            barcode.setPickedUpAt(new Timestamp(System.currentTimeMillis()));
             barcodeRepository.save(barcode);
         });
-        return "redirect:/data"; // Redirect to refresh the table view after the update
+        return "redirect:/data"; // Redirect to refresh the table view
+    }
+    @GetMapping("/shipments/details/{id}")
+    public String getShipmentDetails(@PathVariable long id, Model model) {
+        Optional<Shipment> shipment = shipmentRepo.findById(id);
+        if (shipment.isPresent()) {
+            model.addAttribute("shipment", shipment.get());
+        } else {
+            // Handle case where shipment is not found (optional: display an error page)
+            throw new RuntimeException("Shipment not found for id " + id);
+        }
+        return "details"; // Thymeleaf template name
     }
 }
+
+
+
