@@ -6,8 +6,8 @@
 // Create a SoftwareSerial object for the ESP module
 SoftwareSerial espSerial(2, 3); // RX, TX for ESP module
 
-char ssid[] = "Filip";       // your network SSID (name)
-char pass[] = "1234567f";             // your network password
+char ssid[] = "RYANSLAPTOP";       // your network SSID (name)
+char pass[] = "ryan1234";             // your network password
 int status = WL_IDLE_STATUS;    // WiFi radio's status
 
 WiFiEspClient client;
