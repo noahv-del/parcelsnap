@@ -18,21 +18,20 @@ The **Package Pick-Up Management System** is designed to modernize the process o
 ## Installation and Setup
 1. **Clone the Repository**:
    ```bash
-   git clone https://gitlab.com/your-username/package-pickup-management.git
-   cd package-pickup-management
+   git clone https://gitlab.com/kdg-ti/integration-2.1/24-25/team-20/dev/parcelsnap.git
+   cd parcelsnap
 
 2. **Backend Setup**
-- Ensure Java 11 or later is installed.
+- Ensure Java 21 or later is installed.
 - Import the project into your IDE (e.g., IntelliJ, Eclipse).
 - Set up your database and update the `application.properties` file with the appropriate database URL, username, and password.
 
 3. **Arduino Integration**
 - Connect the Arduino board to your computer and attach the barcode scanner to the board.
-- Upload the Arduino sketch located in the `hardware` directory to the Arduino board using the Arduino IDE.
-- Ensure that the Arduino is configured to communicate with the backend through the appropriate serial or USB connection.
+- Upload the Arduino sketch located in the `BarcodeScanner` directory to the Arduino board using the Arduino IDE.
+- Ensure that the Arduino is configured to communicate.
 
 4. **Build and Run**
 - Run the following commands to build the project and start the application:
   ```bash
-  ./gradlew build
-  java -jar build/libs/package-pickup-management.jar
+  ./gradlew bootRun
