@@ -18,7 +18,12 @@
                 <!-- Shipment Details -->
                 <p><strong>ID:</strong> <span th:text="${shipment.id}"></span></p>
                 <p><strong>Barcode:</strong> <span th:text="${shipment.barcode}"></span></p>
-                <p><strong>Shipment ID:</strong> <span th:text="${shipment.shipmentId}"></span></p>
+                <p><strong>Shipping id:</strong> <span th:text="${shipment.shipmentId}"></span></p>
+                <p><strong>Service:</strong> <span th:text="${shipment.service}"></span></p>
+                <p><strong>Origin:</strong> <span th:text="${shipment.origin}"></span></p>
+                <p><strong>Destination:</strong> <span th:text="${shipment.destination}"></span></p>
+                <p><strong>Remark:</strong> <span th:text="${shipment.remark}"></span></p>
+                <p><strong>Next steps:</strong> <span th:text="${shipment.nextSteps}"></span></p>
             </div>
 
             <div th:if="${shipment == null}">

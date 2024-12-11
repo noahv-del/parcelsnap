@@ -29,39 +29,47 @@ public class BarcodeRestController {
     @PostMapping(consumes = "application/json") // Process JSON request
     @ResponseBody
     public String addBarcodeFromJson(@RequestBody BarcodeRequest request) {
-        Barcode barcode = EventAdapter.adapt(request);
-        DataProcessor processor = ProcessorFactory.getProcessor("validation");
-        processor.processData(barcode); // Process the barcode dynamically
-        barcodeRepository.save(barcode);
-        return "Processed and Saved Successfully";
+        try {
+            Barcode barcode = EventAdapter.adapt(request);
+            processAndFetchShipment(barcode);
+            return "Processed and Saved Successfully";
+        } catch (Exception e) {
+            logger.error(e.getMessage());
+            return "Failed to process barcode";
+        }
     }
 
     @PostMapping(consumes = "application/x-www-form-urlencoded") // Process form-urlencoded request
     public String addBarcodeFromForm(@RequestParam Map<String, String> formRequest) {
-        String barcodeValue = formRequest.get("barcode");
-        if (barcodeValue == null) {
-            throw new IllegalArgumentException("Missing 'barcode' parameter");
+        try {
+            String barcodeValue = formRequest.get("barcode");
+            if (barcodeValue == null) {
+                throw new IllegalArgumentException("Missing 'barcode' parameter");
+            }
+
+            // Process form data and create barcode object
+            Barcode barcode = new Barcode();
+            barcode.setBarcode(barcodeValue);
+            barcode.setCreatedAt(new Timestamp(System.currentTimeMillis()));
+
+            processAndFetchShipment(barcode);
+            // Return redirect response to /data
+            return "redirect:/data";
+
+        } catch (Exception e) {
+            logger.error(e.getMessage());
+            throw new RuntimeException(e);
         }
+    }
 
-        // Process form data and create barcode object
-        Barcode barcode = new Barcode();
-        barcode.setBarcode(barcodeValue);
-        barcode.setCreatedAt(new Timestamp(System.currentTimeMillis()));
-
+    private void processAndFetchShipment(Barcode barcode) {
         DataProcessor processor = ProcessorFactory.getProcessor("validation");
         processor.processData(barcode);
-        barcodeRepository.save(barcode);
 
+        barcodeRepository.save(barcode);
         logger.info("Barcode processed and saved: {}", barcode);
 
-        // Return redirect response to /data
-        return "redirect:/data";
-    }
-    @PostMapping
-    public String receiveBarcode(@RequestBody BarcodeRequest barcodeRequest) {
-        String barcode = barcodeRequest.getBarcode();
         String apiKey = "AUN57GCV0kKexBtPbMJwPk0LvwxzSS9O";
-        shippingService.fetchAndSaveShipment(apiKey, barcode);
-        return "Barcode processed successfully: " + barcode;
+        shippingService.fetchAndSaveShipment(apiKey, barcode.getBarcode());
     }
 }

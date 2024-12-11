@@ -43,7 +43,14 @@ public class ShippingService {
                 JsonNode rootNode = mapper.readTree(response.body());
 
                 long shipmentId = Long.parseLong(rootNode.path("shipments").get(0).path("id").asText());
-                saveToDB(barcode, shipmentId);
+                String service = rootNode.path("shipments").get(0).path("service").asText();
+                String origin = rootNode.path("shipments").get(0).path("origin").path("address").path("addressLocality").asText();
+                String destination = rootNode.path("shipments").get(0).path("destination").path("address").path("addressLocality").asText();
+                String remark = rootNode.path("shipments").get(0).path("status").path("remark").asText();
+                String nextSteps = rootNode.path("shipments").get(0).path("status").path("nextSteps").asText();
+
+
+                saveToDB(barcode, shipmentId, service, origin, destination, remark, nextSteps);
             } else {
                 System.out.println("Error: " + response.statusCode());
             }
@@ -52,7 +59,7 @@ public class ShippingService {
         }
     }
 
-    private void saveToDB(String barcode, long shipmentId) {
+    private void saveToDB(String barcode, long shipmentId, String service, String origin, String destination, String remark, String nextSteps) {
         String DB_URL = "jdbc:postgresql://10.134.178.170:5432/team20";
         String DB_USER = "dbuser";
         String DB_PASSWORD = "zQ14*z@Abhz%@S";
@@ -68,15 +75,20 @@ public class ShippingService {
                 long barcodeId = rs.getLong(1);
                 String fullCode = rs.getString(2);
 
-                String sql2 = "INSERT INTO shipments (id, barcode ,shipment_id) VALUES (?, ?, ?)";
+                String sql2 = "INSERT INTO shipments (id, barcode, shipment_id, service, origin, destination, remark, next_steps) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
                 PreparedStatement statement = con.prepareStatement(sql2);
                 statement.setLong(1, barcodeId);
                 statement.setString(2, fullCode);
                 statement.setLong(3, shipmentId);
+                statement.setString(4, service);
+                statement.setString(5, origin);
+                statement.setString(6, destination);
+                statement.setString(7, remark);
+                statement.setString(8, nextSteps);
                 statement.executeUpdate();
                 System.out.println("Successfully added data");
             } else {
-                System.out.println("Code not found" + barcode);
+                System.out.println("Code not found: " + barcode);
             }
         } catch (Exception e) {
             e.printStackTrace();
