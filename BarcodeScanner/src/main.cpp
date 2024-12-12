@@ -18,9 +18,9 @@ String username = "";
 String password = "";
 
 // network SSID (name)
-char ssid[] = "telenet-9701065";       
+char ssid[] = "KdG-iDev";       
 // network password
-char pass[] = "d4WWjzze2vrb";          
+char pass[] = "RJPHrqFcsr6rUdHy";          
 // WiFi radio's status
 int status = WL_IDLE_STATUS;       
 
@@ -153,7 +153,7 @@ void sendBarcode(const String& barcode) {
   Serial.println("\n--- Starting HTTP Request ---");
   Serial.println("POST Data: " + postData);
 
-  if (client.connect("10.134.178.170", 80) | true) {
+  if (client.connect("10.134.178.170", 80)) {
     // Prepare headers
     String headers = "POST " + path + " HTTP/1.1\r\n";
     headers += "Host: 10.134.178.170\r\n";
