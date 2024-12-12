@@ -2,9 +2,11 @@ package be.kdg.integration3.security;
 
 import be.kdg.integration3.domain.AppUser;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
+import java.util.List;
 
 public class CustomUserDetails implements UserDetails {
     private String profileImagePath;
@@ -16,8 +18,9 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return null; // You can map roles to authorities here if needed
+        return List.of(new SimpleGrantedAuthority(appUser.getRole()));
     }
+
 
     @Override
     public String getPassword() {
@@ -28,6 +31,7 @@ public class CustomUserDetails implements UserDetails {
     public String getUsername() {
         return appUser.getUsername();
     }
+
 
 
     @Override
@@ -50,7 +54,6 @@ public class CustomUserDetails implements UserDetails {
         return true; // Set to false if account activation/deactivation is needed
     }
 
-    // Add custom method to retrieve the id
     public Long getId() {
         return appUser.getId();
     }

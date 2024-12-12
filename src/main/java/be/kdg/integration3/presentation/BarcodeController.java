@@ -134,10 +134,6 @@ public class BarcodeController {
         return "details";
     }
 
-    @GetMapping("/")
-    public String home() {
-        return "redirect:/data"; // Redirect to your data page
-    }
 
     @PostMapping("/delete/{id}")
     public String handleBarcodeDeletion(@PathVariable Long id) {
