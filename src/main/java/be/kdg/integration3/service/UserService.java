@@ -41,9 +41,10 @@ public class UserService implements org.springframework.security.core.userdetail
                     return new UsernameNotFoundException("User not found with username: " + username);
                 });
 
-        logger.debug("User found: {}", user.getUsername());
+        logger.debug("User found: {}, Role: {}", user.getUsername(), user.getRole());
         return new CustomUserDetails(user);
     }
+
 
     /**
      * Save a user's profile with the uploaded image.

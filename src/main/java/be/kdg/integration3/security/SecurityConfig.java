@@ -51,14 +51,15 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable) // Disable CSRF for simplicity (not recommended in production)
                 .formLogin(httpForm -> {
                     httpForm.loginPage("/login").permitAll(); // Define custom login page
-                    httpForm.defaultSuccessUrl("/data", true); // Redirect after successful login
+                    httpForm.defaultSuccessUrl("/home", true); // Redirect after successful login
                 })
                 .authorizeHttpRequests(registry -> {
                     registry
                             .requestMatchers("/", "/home", "/register", "/webjars/**").permitAll(); // Public endpoints
                     registry
                             .requestMatchers(HttpMethod.POST, "/profile/*/upload-image").permitAll()  // Allow POST requests for image upload (for any user ID)
-                            .requestMatchers("/images/user/**").permitAll(); // Allow access to uploaded images
+                            .requestMatchers("/images/user/**").permitAll()
+                            .requestMatchers("/data").hasAuthority("store_owner");// Allow access to uploaded images
                     registry.anyRequest().authenticated(); // Secure all other endpoints
                 })
                 .build();
