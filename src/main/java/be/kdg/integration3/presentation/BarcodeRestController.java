@@ -26,6 +26,7 @@ public class BarcodeRestController {
         this.shippingService = shippingService;
     }
 
+
     @PostMapping(consumes = "application/json") // Process JSON request
     @ResponseBody
     public String addBarcodeFromJson(@RequestBody BarcodeRequest request) {

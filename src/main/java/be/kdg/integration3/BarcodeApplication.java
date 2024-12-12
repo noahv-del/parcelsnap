@@ -11,3 +11,4 @@
             SpringApplication.run(BarcodeApplication.class, args);
         }
     }
+
