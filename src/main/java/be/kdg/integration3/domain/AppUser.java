@@ -18,12 +18,23 @@ public class AppUser {
     @Column(nullable = false)
     private String role; //ROLE_STORE_OWNER, ROLE_CUSTOMER
 
+    private String authenticationToken; // Nullable for customers
+
     private String storeName; // Nullable for customers
 
     private String profileImagePath;
 
+    public String getAuthenticationToken() {
+        return authenticationToken;
+    }
+
+    public void setAuthenticationToken(String authenticationToken) {
+        this.authenticationToken = authenticationToken;
+    }
+
     public String getProfileImagePath() {
-        return profileImagePath != null ? profileImagePath : "/images/user/user_default.png";    }
+        return profileImagePath != null ? profileImagePath : "/images/user/user_default.png";
+    }
 
     public void setProfileImagePath(String profileImagePath) {
         this.profileImagePath = profileImagePath;
