@@ -24,40 +24,35 @@ public class PredictionController {
     @PostMapping("/train")
     public String trainModel(@RequestParam int year, Model model) {
         try {
-            // Replace with actual data retrieval
+            //replace with actual data retrieval
             List<Map<String, Object>> data = fetchTrainingDataForYear(year);
             String message = predictionService.trainModel(year, data);
             model.addAttribute("message", message);
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
         }
-        return "train_result"; // A Thymeleaf template to show the result
+        return "train_result";
     }
 
     @PostMapping("/predict")
     public String predict(@RequestParam int month, @RequestParam int year, Model model) {
         try {
-            // Call the PredictionService to get the prediction
             Map<String, Object> prediction = predictionService.getPrediction(year, month);
-
-            // Add the prediction data to the model
             model.addAttribute("prediction", prediction);
         } catch (Exception e) {
-            // Add error message to the model if something goes wrong
             model.addAttribute("error", "Error occurred: " + e.getMessage());
         }
 
-        // Return the same stats page with the prediction result
         return "store_owner_stats";
     }
 
 
     private List<Map<String, Object>> fetchTrainingDataForYear(int year) {
-        // Mock or real data fetch implementation
+
         return List.of(
                 Map.of("month", 1, "year", year, "parcels_received", 100),
                 Map.of("month", 2, "year", year, "parcels_received", 120)
-                // Add more data
+
         );
     }
 }

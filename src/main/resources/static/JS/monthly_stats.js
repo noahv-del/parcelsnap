@@ -59,11 +59,10 @@ const fetchMonthlyStats = (year) => {
     }).catch(err => console.error('Error fetching monthly stats:', err));
 };
 
-// Initialize with current year
+
 const currentYear = new Date().getFullYear();
 fetchMonthlyStats(currentYear);
 
-// Handle Year Selector
 const yearSelector = document.getElementById('yearSelector');
 yearSelector.addEventListener('change', (event) => {
     fetchMonthlyStats(event.target.value);

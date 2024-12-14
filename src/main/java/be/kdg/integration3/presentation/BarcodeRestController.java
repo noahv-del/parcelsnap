@@ -27,7 +27,7 @@ public class BarcodeRestController {
     }
 
 
-    @PostMapping(consumes = "application/json") // Process JSON request
+    @PostMapping(consumes = "application/json") // process JSON request
     @ResponseBody
     public String addBarcodeFromJson(@RequestBody BarcodeRequest request) {
         try {
@@ -48,13 +48,13 @@ public class BarcodeRestController {
                 throw new IllegalArgumentException("Missing 'barcode' parameter");
             }
 
-            // Process form data and create barcode object
+            //process form data and create barcode object
             Barcode barcode = new Barcode();
             barcode.setBarcode(barcodeValue);
             barcode.setCreatedAt(new Timestamp(System.currentTimeMillis()));
 
             processAndFetchShipment(barcode);
-            // Return redirect response to /data
+            //return redirect response to /data
             return "redirect:/data";
 
         } catch (Exception e) {

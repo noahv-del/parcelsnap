@@ -32,7 +32,7 @@ public class PredictionService {
     }
 
     public Map<String, Object> getPrediction(int year, int month) {
-        String url = "http://127.0.0.1:5000/predict"; // Python API endpoint
+        String url = "http://127.0.0.1:5000/predict"; //python API endpoint
         Map<String, Integer> request = Map.of("year", year, "month", month);
 
         try {

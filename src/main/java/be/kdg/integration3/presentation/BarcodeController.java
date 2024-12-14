@@ -121,18 +121,11 @@ public class BarcodeController {
     @PostMapping("/delete/{id}")
     public String handleBarcodeDeletion(@PathVariable Long id) {
         logger.info("Attempting to delete barcode with ID: {}", id);
-
-        // Fetch the barcode
         Barcode barcode = barcodeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid barcode ID"));
-
         logger.info("Fetched barcode: {}", barcode);
-
-        // Update pickedUpAt timestamp
         barcode.setPickedUpAt(new Timestamp(System.currentTimeMillis()));
         logger.info("Updated picked-up timestamp: {}", barcode.getPickedUpAt());
-
-        // Delete barcode from main repository
         barcodeRepository.delete(barcode);
         logger.info("Deleted barcode with ID: {}", id);
 

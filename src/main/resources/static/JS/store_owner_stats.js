@@ -1,8 +1,6 @@
-// Initialize empty data
 let scannedData = Array(24).fill(0); // 24 hours
 const currentHour = new Date().getHours(); // Current hour
 
-// Chart.js Configuration
 const ctx = document.getElementById('popularTimesChart').getContext('2d');
 const scannedChart = new Chart(ctx, {
     type: 'bar',
@@ -28,7 +26,6 @@ const scannedChart = new Chart(ctx, {
     },
 });
 
-// Fetch Data for the Selected Day
 const fetchScannedData = (date) => {
     fetch(`/api/stats/scanned?date=${date}`)
         .then(response => response.json())
@@ -39,17 +36,14 @@ const fetchScannedData = (date) => {
 };
 
 
-// Update Chart with New Data
 const updateChart = (data) => {
     const labels = Array.from({ length: 24 }, (_, i) => `${i}:00`);
     const values = Array(24).fill(0);
 
-    // Map data into values array
     Object.keys(data).forEach(hour => {
         values[hour] = data[hour];
     });
 
-    // Update chart datasets
     scannedChart.data.labels = labels;
     scannedChart.data.datasets[0].data = values;
     scannedChart.data.datasets[0].backgroundColor = values.map((_, i) =>
@@ -57,7 +51,6 @@ const updateChart = (data) => {
     );
     scannedChart.update();
 
-    // Update Live Label
     const liveLabel = document.getElementById('liveLabel');
     if (values[currentHour] < Math.max(...values)) {
         liveLabel.textContent = 'Live: Less busy than usual';
@@ -66,7 +59,6 @@ const updateChart = (data) => {
     }
 };
 
-// Handle Day Selection
 const daySelector = document.getElementById('daySelector');
 daySelector.addEventListener('change', (event) => {
     const selectedDate = event.target.value;
@@ -75,7 +67,6 @@ daySelector.addEventListener('change', (event) => {
     }
 });
 
-// Initialize with today's data
 const today = new Date().toISOString().split('T')[0];
 daySelector.value = today;
 fetchScannedData(today);

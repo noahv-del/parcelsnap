@@ -95,7 +95,6 @@
         <div class="card-body text-center">
             <!-- Prediction Success -->
             <p th:if="${prediction}" class="alert alert-info" th:text="'Year: ' + ${prediction['year']} + ', Month: ' + ${prediction['month']} + ', Predicted Parcels: ' + ${prediction['predicted_parcels']}"></p>
-
             <!-- Prediction Error -->
             <p th:if="${error}" class="alert alert-danger" th:text="${error}"></p>
         </div>
