@@ -4,14 +4,9 @@ create table if not exists barcode (
                                        created_at timestamp
 );
 
-SELECT EXTRACT(MONTH FROM created_at) AS month, COUNT(*)
+SELECT
+    EXTRACT(MONTH FROM created_at) AS month,
+    COUNT(id) AS parcels_received
 FROM barcode
-WHERE EXTRACT(YEAR FROM created_at) = 2024
-GROUP BY month
-ORDER BY month;
-
-SELECT EXTRACT(MONTH FROM created_at) AS month, COUNT(*)
-FROM barcode
-WHERE EXTRACT(YEAR FROM created_at) = 2024
 GROUP BY month
 ORDER BY month;
