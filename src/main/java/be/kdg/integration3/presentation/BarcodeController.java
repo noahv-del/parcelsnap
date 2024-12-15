@@ -1,11 +1,9 @@
 package be.kdg.integration3.presentation;
 
+import be.kdg.integration3.repository.BarcodeRepository;
 import be.kdg.integration3.security.CustomUserDetails;
-import be.kdg.integration3.domain.BackupBarcode;
 import be.kdg.integration3.domain.Barcode;
 import be.kdg.integration3.domain.Shipment;
-import be.kdg.integration3.repository.BackupBarcodeRepository;
-import be.kdg.integration3.repository.BarcodeRepository;
 import be.kdg.integration3.service.UserService;
 import be.kdg.integration3.repository.ShipmentRepo;
 import org.slf4j.Logger;
@@ -17,9 +15,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
-import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,13 +23,11 @@ public class BarcodeController {
 
     private final BarcodeRepository barcodeRepository;
     private final ShipmentRepo shipmentRepo;
-    private final BackupBarcodeRepository backupBarcodeRepository;
     private final Logger logger = LoggerFactory.getLogger(BarcodeController.class);
 
-    public BarcodeController(BarcodeRepository barcodeRepository, ShipmentRepo shipmentRepo,BackupBarcodeRepository backupBarcodeRepository) {
+    public BarcodeController(BarcodeRepository barcodeRepository, ShipmentRepo shipmentRepo) {
         this.barcodeRepository = barcodeRepository;
         this.shipmentRepo = shipmentRepo;
-        this.backupBarcodeRepository = backupBarcodeRepository;
 
     }
 
@@ -109,16 +102,6 @@ public class BarcodeController {
             barcode.setPickedUpAt(new Timestamp(System.currentTimeMillis()));
             barcodeRepository.save(barcode);
             logger.info("Marked barcode as picked up: {}", barcode);
-
-
-            //moving to backup just for the data analysis will use barcode table in the future
-            BackupBarcode backup = new BackupBarcode();
-            backup.setId(barcode.getId());
-            backup.setBarcode(barcode.getBarcode());
-            backup.setCreatedAt(barcode.getCreatedAt());
-            backup.setPickedUpAt(barcode.getPickedUpAt());
-            backupBarcodeRepository.save(backup);
-            logger.info("Moved barcode to backup: {}", backup);
         });
         return "redirect:/data"; // Redirect to refresh the table view
     }
@@ -138,28 +121,11 @@ public class BarcodeController {
     @PostMapping("/delete/{id}")
     public String handleBarcodeDeletion(@PathVariable Long id) {
         logger.info("Attempting to delete barcode with ID: {}", id);
-
-        // Fetch the barcode
         Barcode barcode = barcodeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid barcode ID"));
-
         logger.info("Fetched barcode: {}", barcode);
-
-        // Update pickedUpAt timestamp
         barcode.setPickedUpAt(new Timestamp(System.currentTimeMillis()));
         logger.info("Updated picked-up timestamp: {}", barcode.getPickedUpAt());
-
-        // Save barcode to backup repository
-        BackupBarcode backup = new BackupBarcode();
-        backup.setId(barcode.getId());
-        backup.setBarcode(barcode.getBarcode());
-        backup.setCreatedAt(barcode.getCreatedAt());
-        backup.setPickedUpAt(barcode.getPickedUpAt());
-        backupBarcodeRepository.save(backup);
-
-        logger.info("Moved barcode to backup: {}", backup);
-
-        // Delete barcode from main repository
         barcodeRepository.delete(barcode);
         logger.info("Deleted barcode with ID: {}", id);
 

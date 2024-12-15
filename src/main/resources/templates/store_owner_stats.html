@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Store Statistics</title>
     <script type="module" src="/JS/chart.min.js"></script>
     <link rel="stylesheet" href="/CSS/stats.css">
@@ -12,28 +13,96 @@
 </head>
 <body class="bg-light">
 <div th:insert="~{fragments/navbar :: navbar}"></div>
+
+<!-- Real-Time Parcel Intake Section -->
 <div class="container mt-5">
-    <h1 class="text-center">Store Statistics</h1>
+    <h1 class="text-center">Real-Time Parcel Intake</h1>
     <div class="text-center mb-4">
-        <label for="daySelector">Select Day:</label>
-        <input type="date" id="daySelector" class="form-control w-25 mx-auto">
+        <label for="daySelector" class="form-label">Select Day:</label>
+        <input type="date" id="daySelector" class="form-control w-50 mx-auto" aria-label="Select day for real-time parcel data">
     </div>
     <div class="chart-container">
-        <canvas id="popularTimesChart"></canvas>
+        <canvas id="popularTimesChart" aria-label="Chart showing real-time parcel intake trends"></canvas>
     </div>
     <div class="text-center">
         <p class="live-label" id="liveLabel">Live: Less busy than usual</p>
     </div>
 </div>
+
+<!-- Monthly Parcel Trends Section -->
 <div class="container mt-5">
-    <h1 class="text-center">Monthly Statistics</h1>
+    <h1 class="text-center">Monthly Parcel Trends</h1>
     <div class="text-center mb-4">
-        <label for="yearSelector">Select Year:</label>
-        <input type="number" id="yearSelector" value="2024" class="form-control w-25 mx-auto">
+        <label for="yearSelector" class="form-label">Select Year:</label>
+        <input type="number" id="yearSelector" th:value="${currentYear}" class="form-control w-50 mx-auto" aria-label="Select year for monthly parcel trends">
     </div>
     <div class="chart-container">
-        <canvas id="monthlyChart"></canvas>
+        <canvas id="monthlyChart" aria-label="Chart showing monthly parcel trends"></canvas>
     </div>
 </div>
+
+<hr />
+
+<form action="/predict" method="post" class="mt-5">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white text-center">
+            <h3>Predict Parcels</h3>
+        </div>
+        <div class="card-body">
+            <!-- Year Input -->
+            <div class="mb-4">
+                <label for="year" class="form-label">Enter Year:</label>
+                <input
+                        type="number"
+                        id="year"
+                        name="year"
+                        min="2000"
+                        max="2100"
+                        class="form-control form-control-lg"
+                        th:value="${#dates.format(#dates.createNow(), 'yyyy')}"
+                        placeholder="Enter a year, e.g., 2024"
+                        required>
+            </div>
+
+            <!-- Month Input -->
+            <div class="mb-4">
+                <label for="month" class="form-label">Enter Month:</label>
+                <input
+                        type="number"
+                        id="month"
+                        name="month"
+                        min="1"
+                        max="12"
+                        class="form-control form-control-lg"
+                        placeholder="Enter a month, e.g., 12 for December"
+                        required>
+            </div>
+            <!-- Submit Button -->
+            <div class="d-grid">
+                <button type="submit" class="btn btn-success btn-lg">Predict</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+
+<!-- Display Prediction Result -->
+<div class="mt-5">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-secondary text-white text-center">
+            <h3>Prediction Result</h3>
+        </div>
+        <div class="card-body text-center">
+            <!-- Prediction Success -->
+            <p th:if="${prediction}" class="alert alert-info" th:text="'Year: ' + ${prediction['year']} + ', Month: ' + ${prediction['month']} + ', Predicted Parcels: ' + ${prediction['predicted_parcels']}"></p>
+            <!-- Prediction Error -->
+            <p th:if="${error}" class="alert alert-danger" th:text="${error}"></p>
+        </div>
+    </div>
+</div>
+
+
+
+
 </body>
 </html>

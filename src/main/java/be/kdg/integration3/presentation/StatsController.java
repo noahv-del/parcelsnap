@@ -19,20 +19,21 @@ public class StatsController {
     public String showStats(Model model) {
         LocalDate today = LocalDate.now();
         model.addAttribute("hourlyReceives", statsService.getHourlyReceivedParcels(today));
-        model.addAttribute("hourlyPickups", statsService.getHourlyPickups());
+        model.addAttribute("hourlyPickups", statsService.getHourlyPickedUpParcels(today));
         return "stats";
     }
 
     @GetMapping("/stats/pickup")
     public String showPickupStats(Model model) {
-        model.addAttribute("hourlyPickups", statsService.getHourlyPickups());
-        return "busy_pick_up_hours"; // Customer busy hours page
+        LocalDate today = LocalDate.now();
+        model.addAttribute("hourlyPickups", statsService.getHourlyPickedUpParcels(today));
+        return "busy_pick_up_hours";
     }
 
     @GetMapping("/stats/owner")
     public String showOwnerStats(Model model) {
         LocalDate today = LocalDate.now();
         model.addAttribute("hourlyReceives", statsService.getHourlyReceivedParcels(today));
-        return "store_owner_stats"; // Store owner stats page
+        return "store_owner_stats";
     }
 }
