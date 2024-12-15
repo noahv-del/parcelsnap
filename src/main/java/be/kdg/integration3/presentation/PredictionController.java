@@ -20,7 +20,6 @@ public class PredictionController {
 
 
     }
-
     @PostMapping("/train")
     public String trainModel(@RequestParam int year, Model model) {
         try {
