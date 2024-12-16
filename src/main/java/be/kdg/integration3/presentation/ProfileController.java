@@ -26,9 +26,8 @@ public class ProfileController {
     @GetMapping("/{id}")
     public String getProfile(@PathVariable Long id,
                              @AuthenticationPrincipal CustomUserDetails currentUser,
-                             @RequestParam(value = "authToken", required = false) String authToken,
                              Model model) {
-        if (!currentUser.getId().equals(id) || !authToken.equals(currentUser.getAuthenticationToken())) {
+        if (!currentUser.getId().equals(id)) {
             return "redirect:/error?unauthorized=true";
         }
 
@@ -40,9 +39,8 @@ public class ProfileController {
     @PostMapping("/{id}/upload-image")
     public String uploadImage(@PathVariable Long id,
                               @AuthenticationPrincipal CustomUserDetails currentUser,
-                              @RequestParam("profileImage") MultipartFile profileImage,
-                              @RequestParam("authToken") String authToken) {
-        if (!currentUser.getId().equals(id) || !authToken.equals(currentUser.getAuthenticationToken())) {
+                              @RequestParam("profileImage") MultipartFile profileImage) {
+        if (!currentUser.getId().equals(id)) {
             return "redirect:/error?unauthorized=true";
         }
 

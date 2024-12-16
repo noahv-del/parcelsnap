@@ -1,15 +1,14 @@
 package be.kdg.integration3.presentation;
 
 import be.kdg.integration3.repository.BarcodeRepository;
-import be.kdg.integration3.security.CustomUserDetails;
 import be.kdg.integration3.domain.Barcode;
 import be.kdg.integration3.domain.Shipment;
-import be.kdg.integration3.service.UserService;
 import be.kdg.integration3.repository.ShipmentRepo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +27,6 @@ public class BarcodeController {
     public BarcodeController(BarcodeRepository barcodeRepository, ShipmentRepo shipmentRepo) {
         this.barcodeRepository = barcodeRepository;
         this.shipmentRepo = shipmentRepo;
-
     }
 
     /**
@@ -40,28 +38,32 @@ public class BarcodeController {
     }
 
     @RequestMapping("/")
-    public String getHomeView(){
+    public String getHomeView() {
         return "home";
     }
 
     /**
-     * Data view - shows all barcodes
+     * Data view - shows paginated barcodes
      */
     @RequestMapping("/data")
-    public String getDataView(Model model){
-        List<Barcode> barcodes = barcodeRepository.findAll();
-        model.addAttribute("barcodes",barcodes);
+    public String getDataView(@RequestParam(defaultValue = "0") int page,
+                              @RequestParam(defaultValue = "100") int size,
+                              Model model) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Barcode> barcodes = barcodeRepository.findAll(pageable);
+
+        model.addAttribute("barcodes", barcodes);
+        model.addAttribute("currentPage", barcodes.getNumber());
+        model.addAttribute("totalPages", barcodes.getTotalPages());
         return "data";
     }
-
-
 
     /**
      * Add barcode page view
      */
     @GetMapping("/add")
     public String getAddView() {
-        logger.debug("getting add view");
+        logger.debug("Getting add view");
         return "add";
     }
 
@@ -69,8 +71,8 @@ public class BarcodeController {
      * Login page view
      */
     @GetMapping("/login")
-    public String getLoginView(){
-        logger.debug("getting login view");
+    public String getLoginView() {
+        logger.debug("Getting login view");
         return "login";
     }
 
@@ -78,8 +80,8 @@ public class BarcodeController {
      * Register page view
      */
     @GetMapping("/register")
-    public String getRegisterView(){
-        logger.debug("getting register view");
+    public String getRegisterView() {
+        logger.debug("Getting register view");
         return "register";
     }
 
@@ -103,8 +105,12 @@ public class BarcodeController {
             barcodeRepository.save(barcode);
             logger.info("Marked barcode as picked up: {}", barcode);
         });
-        return "redirect:/data"; // Redirect to refresh the table view
+        return "redirect:/data";
     }
+
+    /**
+     * Get shipment details
+     */
     @GetMapping("/shipments/details/{id}")
     public String getShipmentDetails(@PathVariable long id, Model model) {
         Optional<Shipment> shipment = shipmentRepo.findById(id);
@@ -117,30 +123,18 @@ public class BarcodeController {
         return "details";
     }
 
-
+    /**
+     * Handle barcode deletion
+     */
     @PostMapping("/delete/{id}")
     public String handleBarcodeDeletion(@PathVariable Long id) {
         logger.info("Attempting to delete barcode with ID: {}", id);
         Barcode barcode = barcodeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid barcode ID"));
-        logger.info("Fetched barcode: {}", barcode);
         barcode.setPickedUpAt(new Timestamp(System.currentTimeMillis()));
-        logger.info("Updated picked-up timestamp: {}", barcode.getPickedUpAt());
         barcodeRepository.delete(barcode);
         logger.info("Deleted barcode with ID: {}", id);
 
         return "redirect:/data";
     }
-
-
-
-
-
-
-
-
-
-
-
 }
-
