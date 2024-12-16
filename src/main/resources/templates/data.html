@@ -28,7 +28,8 @@
             <th>ID</th>
             <th>Barcode</th>
             <th>Created At</th>
-            <th>Actions</th>
+            <th>Details</th>
+            <th>Pick Up</th>
         </tr>
         </thead>
         <tbody>
@@ -37,7 +38,29 @@
             <td th:text="${code.barcode}"></td>
             <td th:text="${code.createdAt != null ? #dates.format(code.createdAt, 'yyyy-MM-dd HH:mm:ss') : 'N/A'}"></td>
             <td>
-                <a th:href="@{/shipments/details/{id}(id=${code.id})}" class="btn btn-info">Details</a>
+                <div th:if="${code != null}">
+                    <a th:href="@{/shipments/details/{id}(id=${code.id})}" class="btn btn-info">
+                        Details
+                    </a>
+                </div>
+                <div th:if="${code == null}">
+                    <span class="text-danger">No details available for this barcode</span>
+                </div>
+            </td>
+            <!-- Pick Up Column -->
+            <td>
+                <div th:if="${code != null}">
+                    <div th:if="${code.pickedUpAt == null}">
+                        <form th:action="@{/data/pickup}" method="post">
+                            <input type="hidden" name="id" th:value="${code.id}"/>
+                            <button type="submit" class="btn btn-success">Pick Up</button>
+                        </form>
+                    </div>
+                    <div th:if="${code.pickedUpAt != null}">
+                        <span>Picked up at: </span>
+                        <span th:text="${#dates.format(code.pickedUpAt, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                    </div>
+                </div>
             </td>
         </tr>
         </tbody>
