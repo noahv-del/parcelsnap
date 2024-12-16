@@ -21,7 +21,6 @@ public class CustomUserDetails implements UserDetails {
         return List.of(new SimpleGrantedAuthority(appUser.getRole()));
     }
 
-
     @Override
     public String getPassword() {
         return appUser.getPassword();
@@ -32,7 +31,9 @@ public class CustomUserDetails implements UserDetails {
         return appUser.getUsername();
     }
 
-
+    public String getRole() {
+        return appUser.getRole();
+    }
 
     @Override
     public boolean isAccountNonExpired() {
