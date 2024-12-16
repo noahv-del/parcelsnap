@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>ParcelSnap - How It Works</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
+    <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
+    <style>
+        html, body {
+            font-family: 'Roboto', sans-serif;
+            height: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 1rem 0;
+            text-align: center;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+<div th:insert="~{fragments/navbar :: navbar}"></div>
+
+<div class="container py-5">
+    <h1 class="text-center mb-4">How It Works</h1>
+    <div class="row">
+        <div class="col-md-6">
+            <h4>1. Add Your Barcode</h4>
+            <p>Scan or manually add barcodes to the system with ease.</p>
+        </div>
+        <div class="col-md-6">
+            <h4>2. Notify Your Customers</h4>
+            <p>Automatically inform customers when their package is ready for pick-up.</p>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <h4>3. Track and Manage</h4>
+            <p>View all package statuses in one place for better tracking and updates.</p>
+        </div>
+        <div class="col-md-6">
+            <h4>4. Analyze Your Data</h4>
+            <p>Use detailed analytics to improve your logistics process and identify trends.</p>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>&copy; 2024 ParcelSnap. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

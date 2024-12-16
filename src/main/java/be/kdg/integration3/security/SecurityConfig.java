@@ -55,7 +55,7 @@ public class SecurityConfig {
                 })
                 .authorizeHttpRequests(registry -> {
                     registry
-                            .requestMatchers("/", "/home", "/register", "/webjars/**").permitAll(); // Public endpoints
+                            .requestMatchers("/how-it-works","/contact","/features","/", "/home", "/register", "/webjars/**").permitAll(); // Public endpoints
                     registry
                             .requestMatchers(HttpMethod.POST, "/profile/*/upload-image").permitAll()  // Allow POST requests for image upload (for any user ID)
                             .requestMatchers("/images/user/**").permitAll()

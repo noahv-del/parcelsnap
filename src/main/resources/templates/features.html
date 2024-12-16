@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>ParcelSnap - Features</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
+    <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
+    <style>
+        html, body {
+            font-family: 'Roboto', sans-serif;
+            height: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .features h4 {
+            font-size: 1.5rem;
+        }
+        .features p {
+            font-size: 1rem;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 1rem 0;
+            text-align: center;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+<div th:insert="~{fragments/navbar :: navbar}"></div>
+
+<div class="container py-5">
+    <h1 class="text-center mb-4">Features of ParcelSnap</h1>
+    <div class="row text-center features">
+        <div class="col-md-4">
+            <i class="bi bi-barcode fs-1 text-primary"></i>
+            <h4>Easy Barcode Management</h4>
+            <p>Store, organize, and update barcodes effortlessly with our user-friendly interface.</p>
+        </div>
+        <div class="col-md-4">
+            <i class="bi bi-speedometer2 fs-1 text-primary"></i>
+            <h4>Lightning-Fast Processing</h4>
+            <p>Our system ensures instant validation and storage, saving time for your business.</p>
+        </div>
+        <div class="col-md-4">
+            <i class="bi bi-graph-up fs-1 text-primary"></i>
+            <h4>Powerful Analytics</h4>
+            <p>Gain actionable insights into your barcode data, including tracking trends and optimizing workflows.</p>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>&copy; 2024 ParcelSnap. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

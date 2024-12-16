@@ -38,6 +38,21 @@ public class BarcodeController {
         return "home";
     }
 
+    @GetMapping("/features")
+    public String featuresPage() {
+        return "features";
+    }
+
+    @GetMapping("/how-it-works")
+    public String howitWorksPage() {
+        return "how-it-works";
+    }
+
+    @GetMapping("/contact")
+    public String contactPage() {
+        return "contact";
+    }
+
     @RequestMapping("/")
     public String getHomeView() {
         return "home";
