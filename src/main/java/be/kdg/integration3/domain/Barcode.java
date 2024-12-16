@@ -17,12 +17,24 @@ public class Barcode {
     private String barcode;
 
     @Column(nullable = true)
+    private String customer;
+
+    @Column(nullable = true)
     private Timestamp created_at;
 
     @Column(name = "picked_up_at",nullable = true)
     private Timestamp pickedUpAt;
 
     // Getters and Setters
+
+
+    public String getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(String customer) {
+        this.customer = customer;
+    }
 
     public Long getId() {
         return id;

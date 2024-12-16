@@ -153,4 +153,15 @@ public class BarcodeController {
 
         return "redirect:/data";
     }
+
+    // Update customer
+    @PostMapping("/data/update-customer")
+    public String updateCustomer(@RequestParam("id") Long id, @RequestParam("customer") String customer) {
+        barcodeRepository.findById(id).ifPresent(barcode -> {
+            barcode.setCustomer(customer);
+            barcodeRepository.save(barcode);
+            logger.info("Updated customer for barcode {}: {}", id, customer);
+        });
+        return "redirect:/data";
+    }
 }
