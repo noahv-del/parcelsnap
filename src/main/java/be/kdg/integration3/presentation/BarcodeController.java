@@ -105,9 +105,13 @@ public class BarcodeController {
      * Barcode search functionality
      */
     @GetMapping("/data/search")
-    public String searchBarcodes(@RequestParam("query") String query, Model model) {
-        List<Barcode> barcodes = barcodeRepository.findByBarcodeContaining(query);
+    public String searchBarcodes(@RequestParam("query") String query, @RequestParam(defaultValue = "0") int page,
+                                 @RequestParam(defaultValue = "100") int size, Model model) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        Page<Barcode> barcodes = barcodeRepository.findByBarcodeOrCustomer(query, pageable);
         model.addAttribute("barcodes", barcodes);
+        model.addAttribute("currentPage", barcodes.getNumber());
+        model.addAttribute("totalPages", barcodes.getTotalPages());
         return "data";
     }
 
@@ -163,5 +167,25 @@ public class BarcodeController {
             logger.info("Updated customer for barcode {}: {}", id, customer);
         });
         return "redirect:/data";
+    }
+
+    @GetMapping("/customer/barcode")
+    public String getCustomerBarcodePage() {
+        return "customer-barcode";
+    }
+
+    // src/main/java/be/kdg/integration3/presentation/BarcodeController.java
+    @PostMapping("/customer/barcode")
+    public String updateCustomerBarcode(@RequestParam("barcode") String barcode, @RequestParam("customer") String customer, Model model) {
+        Optional<Barcode> barcodeOpt = barcodeRepository.findByBarcode(barcode);
+        if (barcodeOpt.isPresent()) {
+            Barcode barcodeEntity = barcodeOpt.get();
+            barcodeEntity.setCustomer(customer);
+            barcodeRepository.save(barcodeEntity);
+            model.addAttribute("barcode", barcodeEntity);
+        } else {
+            model.addAttribute("error", "Barcode not found");
+        }
+        return "customer-barcode";
     }
 }

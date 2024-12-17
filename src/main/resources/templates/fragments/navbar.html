@@ -1,3 +1,4 @@
+<!-- src/main/resources/templates/fragments/navbar.html -->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
@@ -29,7 +30,7 @@
                             <a class="nav-link" href="/data">Orders</a>
                         </li>
                         <li class="nav-item" th:if="${#authentication.principal.role == 'customer'}">
-                            <a class="nav-link" href="/data">My Packages</a>
+                            <a class="nav-link" href="/customer/barcode">My Packages</a>
                         </li>
                         <li class="nav-item" th:if="${#authentication.principal.role == 'store_owner'}">
                             <a class="nav-link" href="/stats">Statistics</a>
@@ -51,7 +52,6 @@
                         </ul>
                     </div>
                 </div>
-
 
                 <!-- Login/Sign-Up for Guests -->
                 <div th:if="${#authentication == null or not (#authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails))}" class="ms-auto">

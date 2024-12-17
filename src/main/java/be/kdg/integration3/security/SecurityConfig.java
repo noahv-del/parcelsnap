@@ -48,19 +48,20 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
-                .csrf(AbstractHttpConfigurer::disable) // Disable CSRF for simplicity (not recommended in production)
+                .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(httpForm -> {
-                    httpForm.loginPage("/login").permitAll(); // Define custom login page
-                    httpForm.defaultSuccessUrl("/home", true); // Redirect after successful login
+                    httpForm.loginPage("/login").permitAll();
+                    httpForm.defaultSuccessUrl("/home", true);
                 })
                 .authorizeHttpRequests(registry -> {
                     registry
-                            .requestMatchers("/how-it-works","/contact","/features","/", "/home", "/register", "/webjars/**").permitAll(); // Public endpoints
+                            .requestMatchers("/how-it-works", "/contact", "/features", "/", "/home", "/register", "/webjars/**").permitAll();
                     registry
-                            .requestMatchers(HttpMethod.POST, "/profile/*/upload-image").permitAll()  // Allow POST requests for image upload (for any user ID)
+                            .requestMatchers(HttpMethod.POST, "/profile/*/upload-image").permitAll()
                             .requestMatchers("/images/user/**").permitAll()
-                            .requestMatchers("/data").hasAuthority("store_owner");// Allow access to uploaded images
-                    registry.anyRequest().authenticated(); // Secure all other endpoints
+                            .requestMatchers("/data").hasAuthority("store_owner")
+                            .requestMatchers("/customer/barcode").hasAuthority("customer");
+                    registry.anyRequest().authenticated();
                 })
                 .build();
     }

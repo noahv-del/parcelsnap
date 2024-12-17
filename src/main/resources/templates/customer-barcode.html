@@ -1,0 +1,39 @@
+<!-- src/main/resources/templates/customer-barcode.html -->
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Barcode</title>
+    <link th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}" rel="stylesheet"/>
+    <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
+</head>
+<body>
+<div th:insert="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-5">
+    <h1 class="mb-4">Update Barcode Information</h1>
+
+    <form th:action="@{/customer/barcode}" method="post" class="mb-4">
+        <div class="mb-3">
+            <label for="barcode" class="form-label">Barcode</label>
+            <input type="text" id="barcode" name="barcode" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label for="customer" class="form-label">Customer Name</label>
+            <input type="text" id="customer" name="customer" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Update</button>
+    </form>
+
+    <div th:if="${barcode != null}">
+        <h2>Barcode Details</h2>
+        <p><strong>Barcode:</strong> <span th:text="${barcode.barcode}"></span></p>
+        <p><strong>Customer Name:</strong> <span th:text="${barcode.customer}"></span></p>
+    </div>
+
+    <div th:if="${error != null}">
+        <p class="text-danger" th:text="${error}"></p>
+    </div>
+</div>
+</body>
+</html>
