@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 import java.sql.Timestamp;
 
 @Entity
-@Table(name = "barcode")
+@Table(name = "packages")
 public class Barcode {
 
     @Id
@@ -26,6 +26,10 @@ public class Barcode {
     @ManyToOne
     @JoinColumn(name = "customer_id", nullable = true) // Foreign key column
     private AppUser customer;
+
+    @ManyToOne
+    @JoinColumn(name = "store_owner_id", nullable = false)
+    private AppUser storeOwner;
 
     // Getters and Setters
 
@@ -67,5 +71,13 @@ public class Barcode {
 
     public void setCustomer(AppUser customer) {
         this.customer = customer;
+    }
+
+    public AppUser getStoreOwner() {
+        return storeOwner;
+    }
+
+    public void setStoreOwner(AppUser storeOwner) {
+        this.storeOwner = storeOwner;
     }
 }
