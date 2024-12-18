@@ -1,8 +1,10 @@
 package be.kdg.integration3.domain;
 
 import jakarta.persistence.*;
+import java.util.List;
 
 @Entity
+@Table(name = "app_user")
 public class AppUser {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -11,34 +13,22 @@ public class AppUser {
     @Column(nullable = false, unique = true)
     private String username;
 
-
     @Column(nullable = false)
     private String password;
 
     @Column(nullable = false)
-    private String role; //ROLE_STORE_OWNER, ROLE_CUSTOMER
+    private String role; // ROLE_STORE_OWNER, ROLE_CUSTOMER
 
-    private String authenticationToken; // Nullable for customers
 
     private String storeName; // Nullable for customers
 
     private String profileImagePath;
 
-    public String getAuthenticationToken() {
-        return authenticationToken;
-    }
+    // OneToMany Relationship with Barcode
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Barcode> barcodes;
 
-    public void setAuthenticationToken(String authenticationToken) {
-        this.authenticationToken = authenticationToken;
-    }
-
-    public String getProfileImagePath() {
-        return profileImagePath != null ? profileImagePath : "/images/user/user_default.png";
-    }
-
-    public void setProfileImagePath(String profileImagePath) {
-        this.profileImagePath = profileImagePath;
-    }
+    // Getters and Setters
 
     public Long getId() {
         return id;
@@ -80,5 +70,19 @@ public class AppUser {
         this.storeName = storeName;
     }
 
-}
+    public String getProfileImagePath() {
+        return profileImagePath != null ? profileImagePath : "/images/user/user_default.png";
+    }
 
+    public void setProfileImagePath(String profileImagePath) {
+        this.profileImagePath = profileImagePath;
+    }
+
+    public List<Barcode> getBarcodes() {
+        return barcodes;
+    }
+
+    public void setBarcodes(List<Barcode> barcodes) {
+        this.barcodes = barcodes;
+    }
+}
