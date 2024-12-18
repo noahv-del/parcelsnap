@@ -62,8 +62,6 @@ public class CustomUserDetails implements UserDetails {
         return (profileImagePath != null) ? profileImagePath : "/images/user/user_default.png";
     }
 
-    public String getAuthenticationToken() {
-        return appUser.getAuthenticationToken();
-    }
+
 }
 

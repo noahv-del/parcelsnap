@@ -1,9 +1,11 @@
 package be.kdg.integration3.presentation;
 
+import be.kdg.integration3.domain.AppUser;
 import be.kdg.integration3.repository.BarcodeRepository;
 import be.kdg.integration3.domain.Barcode;
 import be.kdg.integration3.domain.Shipment;
 import be.kdg.integration3.repository.ShipmentRepo;
+import be.kdg.integration3.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -24,10 +26,12 @@ public class BarcodeController {
     private final BarcodeRepository barcodeRepository;
     private final ShipmentRepo shipmentRepo;
     private final Logger logger = LoggerFactory.getLogger(BarcodeController.class);
+    private final UserRepository userRepository;
 
-    public BarcodeController(BarcodeRepository barcodeRepository, ShipmentRepo shipmentRepo) {
+    public BarcodeController(BarcodeRepository barcodeRepository, ShipmentRepo shipmentRepo, UserRepository userRepository) {
         this.barcodeRepository = barcodeRepository;
         this.shipmentRepo = shipmentRepo;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -158,16 +162,34 @@ public class BarcodeController {
         return "redirect:/data";
     }
 
-    // Update customer
     @PostMapping("/data/update-customer")
-    public String updateCustomer(@RequestParam("id") Long id, @RequestParam("customer") String customer) {
-        barcodeRepository.findById(id).ifPresent(barcode -> {
-            barcode.setCustomer(customer);
-            barcodeRepository.save(barcode);
-            logger.info("Updated customer for barcode {}: {}", id, customer);
-        });
-        return "redirect:/data";
+    public String updateCustomer(@RequestParam("id") Long id, @RequestParam("customer") String customerName) {
+        // Find the barcode by its ID
+        Optional<Barcode> barcodeOpt = barcodeRepository.findById(id);
+
+        if (barcodeOpt.isPresent()) {
+            Barcode barcode = barcodeOpt.get();
+
+            // Find the AppUser (customer) by customer name (or other criteria)
+            Optional<AppUser> customerOpt = userRepository.findByUsername(customerName); // Assuming you have this method
+
+            if (customerOpt.isPresent()) {
+                AppUser customer = customerOpt.get();
+                barcode.setCustomer(customer);  // Set the AppUser object to the barcode
+                barcodeRepository.save(barcode);  // Save the updated barcode
+                logger.info("Updated customer for barcode {}: {}", id, customerName);
+            } else {
+                // Handle case where customer is not found
+                logger.error("Customer not found with name: {}", customerName);
+            }
+        } else {
+            // Handle case where barcode is not found
+            logger.error("Barcode not found with ID: {}", id);
+        }
+
+        return "redirect:/data";  // Redirect back to data page
     }
+
 
     @GetMapping("/customer/barcode")
     public String getCustomerBarcodePage() {
@@ -176,16 +198,31 @@ public class BarcodeController {
 
     // src/main/java/be/kdg/integration3/presentation/BarcodeController.java
     @PostMapping("/customer/barcode")
-    public String updateCustomerBarcode(@RequestParam("barcode") String barcode, @RequestParam("customer") String customer, Model model) {
+    public String updateCustomerBarcode(@RequestParam("barcode") String barcode, @RequestParam("customer") String customerName, Model model) {
+        // Find the Barcode by the barcode value
         Optional<Barcode> barcodeOpt = barcodeRepository.findByBarcode(barcode);
+
         if (barcodeOpt.isPresent()) {
             Barcode barcodeEntity = barcodeOpt.get();
-            barcodeEntity.setCustomer(customer);
-            barcodeRepository.save(barcodeEntity);
-            model.addAttribute("barcode", barcodeEntity);
+
+            // Find the AppUser (customer) by customer name (or other identifier)
+            Optional<AppUser> customerOpt = userRepository.findByUsername(customerName); // Assuming you have this method
+
+            if (customerOpt.isPresent()) {
+                AppUser customer = customerOpt.get();
+                barcodeEntity.setCustomer(customer);  // Set the AppUser object (customer) to the barcode
+                barcodeRepository.save(barcodeEntity);  // Save the updated barcode
+                model.addAttribute("barcode", barcodeEntity);  // Add updated barcode to the model
+                model.addAttribute("success", "Customer updated successfully");
+            } else {
+                // Handle case where customer is not found
+                model.addAttribute("error", "Customer not found with name: " + customerName);
+            }
         } else {
-            model.addAttribute("error", "Barcode not found");
+            // Handle case where barcode is not found
+            model.addAttribute("error", "Barcode not found with barcode: " + barcode);
         }
-        return "customer-barcode";
+
+        return "customer-barcode";  // Return to the same page
     }
 }

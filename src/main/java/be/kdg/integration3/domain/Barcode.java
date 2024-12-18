@@ -17,24 +17,17 @@ public class Barcode {
     private String barcode;
 
     @Column(nullable = true)
-    private String customer;
-
-    @Column(nullable = true)
     private Timestamp created_at;
 
-    @Column(name = "picked_up_at",nullable = true)
+    @Column(name = "picked_up_at", nullable = true)
     private Timestamp pickedUpAt;
 
+    // Establish ManyToOne relationship with AppUser
+    @ManyToOne
+    @JoinColumn(name = "customer_id", nullable = true) // Foreign key column
+    private AppUser customer;
+
     // Getters and Setters
-
-
-    public String getCustomer() {
-        return customer;
-    }
-
-    public void setCustomer(String customer) {
-        this.customer = customer;
-    }
 
     public Long getId() {
         return id;
@@ -66,5 +59,13 @@ public class Barcode {
 
     public void setPickedUpAt(Timestamp pickedUpAt) {
         this.pickedUpAt = pickedUpAt;
+    }
+
+    public AppUser getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(AppUser customer) {
+        this.customer = customer;
     }
 }
