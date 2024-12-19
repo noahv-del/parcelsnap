@@ -27,6 +27,7 @@ public class Barcode {
     @JoinColumn(name = "customer_id", nullable = true) // Foreign key column
     private AppUser customer;
 
+
     // Getters and Setters
 
     public Long getId() {
@@ -68,4 +69,5 @@ public class Barcode {
     public void setCustomer(AppUser customer) {
         this.customer = customer;
     }
+
 }

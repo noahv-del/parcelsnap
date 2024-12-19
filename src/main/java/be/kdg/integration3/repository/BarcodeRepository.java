@@ -14,6 +14,7 @@ import java.util.Optional;
 
 @Repository
 public interface BarcodeRepository extends JpaRepository<Barcode, Long> {
+    Optional<Barcode> findById(Long id);
 
     @Query("SELECT b FROM Barcode b WHERE LOWER(b.barcode) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(b.customer) LIKE LOWER(CONCAT('%', :query, '%'))")
     Page<Barcode> findByBarcodeOrCustomer(@Param("query") String query, Pageable pageable);
