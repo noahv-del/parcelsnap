@@ -46,6 +46,10 @@ public class AppUser {
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Barcode> barcodes;
 
+    @ManyToOne
+    @JoinColumn(name = "store_owner_id", nullable = false)
+    private AppUser storeOwner;
+
     // Getters and Setters
     public Long getId() {
         return id;
@@ -134,5 +138,13 @@ public class AppUser {
 
     public void setBarcodes(List<Barcode> barcodes) {
         this.barcodes = barcodes;
+    }
+
+    public AppUser getStoreOwner() {
+        return storeOwner;
+    }
+
+    public void setStoreOwner(AppUser storeOwner) {
+        this.storeOwner = storeOwner;
     }
 }
