@@ -162,6 +162,7 @@ public class BarcodeController {
         return "redirect:/data";
     }
 
+
     @PostMapping("/data/update-customer")
     public String updateCustomer(@RequestParam("id") Long id, @RequestParam("customer") String customerName) {
         // Find the barcode by its ID
@@ -176,6 +177,7 @@ public class BarcodeController {
             if (customerOpt.isPresent()) {
                 AppUser customer = customerOpt.get();
                 barcode.setCustomer(customer);  // Set the AppUser object to the barcode
+                barcode.getCustomer().setUsername(customer.getUsername());
                 barcodeRepository.save(barcode);  // Save the updated barcode
                 logger.info("Updated customer for barcode {}: {}", id, customerName);
             } else {
@@ -190,6 +192,22 @@ public class BarcodeController {
         return "redirect:/data";  // Redirect back to data page
     }
 
+    @PostMapping("/data/remove-customer")
+    public String removeCustomer(@RequestParam("id") Long barcodeId) {
+        // Find the barcode by ID
+        Optional<Barcode> optionalBarcode = barcodeRepository.findById(barcodeId);
+
+        if (optionalBarcode.isPresent()) {
+            Barcode barcode = optionalBarcode.get();
+            if (barcode.getCustomer() != null) {
+                barcode.setCustomer(null);  // Remove the customer from the barcode
+                barcodeRepository.save(barcode);  // Save the updated barcode back to the database
+            }
+        }
+
+        // Redirect to the list page with updated data
+        return "redirect:/data";
+    }
 
     @GetMapping("/customer/barcode")
     public String getCustomerBarcodePage() {
@@ -225,4 +243,5 @@ public class BarcodeController {
 
         return "customer-barcode";  // Return to the same page
     }
+
 }

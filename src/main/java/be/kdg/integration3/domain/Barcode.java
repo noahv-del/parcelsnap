@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 import java.sql.Timestamp;
 
 @Entity
-@Table(name = "packages")
+@Table(name = "barcode")
 public class Barcode {
 
     @Id

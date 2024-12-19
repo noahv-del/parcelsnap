@@ -6,6 +6,7 @@
     <!-- Bootstrap CSS -->
     <link th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}" rel="stylesheet"/>
     <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
+    <script src="/JS/suggestions.js" defer></script>
 </head>
 <body>
 <div th:insert="~{fragments/navbar :: navbar}"></div>
@@ -37,26 +38,39 @@
         <tr th:each="code : ${barcodes.content}">
             <td th:text="${code.id}"></td>
             <td th:text="${code.barcode}"></td>
+
             <td>
-                <!-- Display the customer name or an input form -->
-                <form th:action="@{/data/update-customer}" method="post" class="d-flex">
-                    <input type="hidden" name="id" th:value="${code.id}"/>
-                    <input type="text" name="customer" class="form-control" th:value="${code.customer}" placeholder="Enter customer name"/>
-                    <button type="submit" class="btn btn-primary ms-2">Save</button>
-                </form>
+                <div class="d-flex justify-content-between align-items-center" th:if="${code.customer?.username != null}">
+                    <span th:text="${code.customer.username}"></span>
+                    <form th:action="@{/data/remove-customer}" method="post" class="d-inline ms-2">
+                        <input type="hidden" name="id" th:value="${code.id}"/>
+                        <button type="submit" class="btn btn-link p-0" style="border: none; background: none;">
+                            <img src="/images/edit.png" alt="Remove" class="img-fluid" style="width: 40px; height: 40px;"/>
+                        </button>
+                    </form>
+                </div>
+
+                <div th:if="${code.customer?.username == null}">
+                    <form th:action="@{/data/update-customer}" method="post" class="d-flex">
+                        <input type="hidden" name="id" th:value="${code.id}"/>
+                        <input type="text" id="customer-search" name="customer" class="form-control" placeholder="Enter customer name" oninput="getSuggestions()"/>
+                        <button type="submit" class="btn btn-primary ms-2">Save</button>
+                    </form>
+
+                    <ul id="suggestions" class="list-group position-absolute" style="max-height: 200px; overflow-y: auto; display: none;">
+                    </ul>
+                </div>
             </td>
+
             <td th:text="${code.createdAt != null ? #dates.format(code.createdAt, 'yyyy-MM-dd HH:mm:ss') : 'N/A'}"></td>
             <td>
                 <div th:if="${code != null}">
-                    <a th:href="@{/shipments/details/{id}(id=${code.id})}" class="btn btn-info">
-                        Details
-                    </a>
+                    <a th:href="@{/shipments/details/{id}(id=${code.id})}" class="btn btn-info">Details</a>
                 </div>
                 <div th:if="${code == null}">
                     <span class="text-danger">No details available for this barcode</span>
                 </div>
             </td>
-            <!-- Pick Up Column -->
             <td>
                 <div th:if="${code != null}">
                     <div th:if="${code.pickedUpAt == null}">
@@ -78,14 +92,11 @@
     <!-- Pagination Arrows -->
     <nav aria-label="Page navigation">
         <ul class="pagination justify-content-center">
-            <!-- Previous Page -->
             <li class="page-item" th:classappend="${barcodes.hasPrevious() ? '' : 'disabled'}">
                 <a class="page-link" th:href="@{/data(page=${barcodes.number - 1}, size=${barcodes.size})}" aria-label="Previous">
                     <span aria-hidden="true">&laquo; Previous</span>
                 </a>
             </li>
-
-            <!-- Next Page -->
             <li class="page-item" th:classappend="${barcodes.hasNext() ? '' : 'disabled'}">
                 <a class="page-link" th:href="@{/data(page=${barcodes.number + 1}, size=${barcodes.size})}" aria-label="Next">
                     <span aria-hidden="true">Next &raquo;</span>
