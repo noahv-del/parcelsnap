@@ -33,6 +33,8 @@ public class AppUser {
     @Column(nullable = false)
     private String role; // ROLE_STORE_OWNER, ROLE_CUSTOMER
 
+
+
     private String storeName; // Nullable for customers
 
     private String profileImagePath;
@@ -46,6 +48,8 @@ public class AppUser {
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Barcode> barcodes;
 
+    @OneToMany(mappedBy = "storeOwner")
+    private List<Store> stores;
 
     // Getters and Setters
     public Long getId() {
@@ -137,4 +141,11 @@ public class AppUser {
         this.barcodes = barcodes;
     }
 
+    public List<Store> getStores() {
+        return stores;
+    }
+
+    public void setStores(List<Store> stores) {
+        this.stores = stores;
+    }
 }

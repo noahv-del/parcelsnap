@@ -22,6 +22,10 @@ public class Store {
     @Column(nullable = false)
     private String phone;
 
+    @ManyToOne
+    @JoinColumn(name = "store_owner_id", nullable = false)
+    private AppUser storeOwner;
+
     // Getters and Setters
     public Long getId() {
         return id;
@@ -61,5 +65,13 @@ public class Store {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public AppUser getStoreOwner() {
+        return storeOwner;
+    }
+
+    public void setStoreOwner(AppUser storeOwner) {
+        this.storeOwner = storeOwner;
     }
 }
