@@ -6,6 +6,8 @@ import be.kdg.integration3.domain.Barcode;
 import be.kdg.integration3.domain.Shipment;
 import be.kdg.integration3.repository.ShipmentRepo;
 import be.kdg.integration3.repository.UserRepository;
+import be.kdg.integration3.service.MailService;
+import jakarta.mail.MessagingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -27,11 +29,13 @@ public class BarcodeController {
     private final ShipmentRepo shipmentRepo;
     private final Logger logger = LoggerFactory.getLogger(BarcodeController.class);
     private final UserRepository userRepository;
+    private final MailService mailService;
 
-    public BarcodeController(BarcodeRepository barcodeRepository, ShipmentRepo shipmentRepo, UserRepository userRepository) {
+    public BarcodeController(BarcodeRepository barcodeRepository, ShipmentRepo shipmentRepo, UserRepository userRepository, MailService mailService) {
         this.barcodeRepository = barcodeRepository;
         this.shipmentRepo = shipmentRepo;
         this.userRepository = userRepository;
+        this.mailService = mailService;
     }
 
     /**
@@ -189,7 +193,6 @@ public class BarcodeController {
         return "redirect:/data";
     }
 
-
     @PostMapping("/data/update-customer")
     public String updateCustomer(@RequestParam("id") Long id, @RequestParam("customer") String customerName) {
         // Find the barcode by its ID
@@ -207,6 +210,19 @@ public class BarcodeController {
                 barcode.getCustomer().setUsername(customer.getUsername());
                 barcodeRepository.save(barcode);  // Save the updated barcode
                 logger.info("Updated customer for barcode {}: {}", id, customerName);
+
+                // Send email if customer has an email address
+                if (customer.getEmail() != null && !customer.getEmail().isEmpty()) {
+                    try {
+                        mailService.sendEmail(customer.getEmail(), "Package Arrived",
+                                "Dear " + customer.getUsername() + ",\n\nYour package is in Store.\n\nRegards,\nParcelSnap Team");
+                        logger.info("Email sent successfully to {}", customer.getEmail());
+                    } catch (Exception e) {
+                        logger.error("Failed to send email to {}: {}", customer.getEmail(), e.getMessage());
+                    }
+                } else {
+                    logger.warn("Customer {} does not have a valid email address.", customerName);
+                }
             } else {
                 // Handle case where customer is not found
                 logger.error("Customer not found with name: {}", customerName);
@@ -216,7 +232,7 @@ public class BarcodeController {
             logger.error("Barcode not found with ID: {}", id);
         }
 
-        return "redirect:/data";  // Redirect back to data page
+        return "redirect:/data";// Redirect back to data page
     }
 
     @PostMapping("/data/remove-customer")
