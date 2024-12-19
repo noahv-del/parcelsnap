@@ -28,7 +28,7 @@ public class Barcode {
     private AppUser customer;
 
     @ManyToOne
-    @JoinColumn(name = "store_owner_id", nullable = false)
+    @JoinColumn(name = "store_owner_id", nullable = true)
     private AppUser storeOwner;
 
     // Getters and Setters

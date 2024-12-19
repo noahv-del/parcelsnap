@@ -12,10 +12,10 @@ public class AppUser {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = true, unique = true)
     private String email;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String name;
 
     @Column(nullable = false, unique = true)
@@ -24,10 +24,10 @@ public class AppUser {
     @Column(nullable = false)
     private String password;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String phone;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = true, updatable = false)
     private Timestamp createdAt;
 
     @Column(nullable = false)
@@ -46,9 +46,6 @@ public class AppUser {
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Barcode> barcodes;
 
-    @ManyToOne
-    @JoinColumn(name = "store_owner_id", nullable = false)
-    private AppUser storeOwner;
 
     // Getters and Setters
     public Long getId() {
@@ -140,11 +137,4 @@ public class AppUser {
         this.barcodes = barcodes;
     }
 
-    public AppUser getStoreOwner() {
-        return storeOwner;
-    }
-
-    public void setStoreOwner(AppUser storeOwner) {
-        this.storeOwner = storeOwner;
-    }
 }
