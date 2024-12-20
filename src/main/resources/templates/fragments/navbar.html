@@ -30,7 +30,7 @@
                             <a class="nav-link" href="/data">Orders</a>
                         </li>
                         <li class="nav-item" th:if="${#authentication.principal.role == 'customer'}">
-                            <a class="nav-link" href="/customer/barcode">My Packages</a>
+                            <a class="nav-link" href="/my-packages">My Packages</a>
                         </li>
                         <li class="nav-item" th:if="${#authentication.principal.role == 'store_owner'}">
                             <a class="nav-link" href="/stats">Statistics</a>

@@ -14,6 +14,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -66,20 +68,50 @@ public class BarcodeController {
         return "home";
     }
 
-    /**
-     * Data view - shows paginated barcodes
-     */
-    @RequestMapping("/data")
-    public String getDataView(@RequestParam(defaultValue = "0") int page,
-                              @RequestParam(defaultValue = "100") int size,
-                              Model model) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
-        Page<Barcode> barcodes = barcodeRepository.findAll(pageable);
+    //    /**
+//     * Data view - shows paginated barcodes
+//     */
+//    @RequestMapping("/data")
+//    public String getDataView(@RequestParam(defaultValue = "0") int page,
+//                              @RequestParam(defaultValue = "100") int size,
+//                              Model model) {
+//        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+//        Page<Barcode> barcodes = barcodeRepository.findAll(pageable);
+//
+//        model.addAttribute("barcodes", barcodes);
+//        model.addAttribute("currentPage", barcodes.getNumber());
+//        model.addAttribute("totalPages", barcodes.getTotalPages());
+//        return "data";
+//    }
+    @GetMapping("/data")
+    public String getOwnerBarcodes(@RequestParam(defaultValue = "0") int page,
+                                   @RequestParam(defaultValue = "100") int size,
+                                   Model model) {
+        AppUser currentUser = getCurrentUser();
+        // Fetch barcodes mapped to this store owner
+        Page<Barcode> barcodes = barcodeRepository.findByStoreId(currentUser.getId(), PageRequest.of(page, size));
 
+        // Add barcodes and pagination info to the model
         model.addAttribute("barcodes", barcodes);
-        model.addAttribute("currentPage", barcodes.getNumber());
+        model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", barcodes.getTotalPages());
-        return "data";
+
+        return "data"; // View name for Thymeleaf template
+    }
+
+    @GetMapping("/my-packages")
+    public String getCustomerBarcodes(@RequestParam(defaultValue = "0") int page,
+                                      @RequestParam(defaultValue = "100") int size,
+                                      Model model) {
+        AppUser currentUser = getCurrentUser();
+        Page<Barcode> barcodes = barcodeRepository.findByCustomerId(currentUser.getId(), PageRequest.of(page, size));
+
+        // Add barcodes and pagination info to the model
+        model.addAttribute("barcodes", barcodes);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", barcodes.getTotalPages());
+
+        return "my-packages"; // Thymeleaf template for "My Packages" page
     }
 
     /**
@@ -146,8 +178,6 @@ public class BarcodeController {
         // Return the data view with search results
         return "data";
     }
-
-
 
 
     /**
@@ -286,5 +316,10 @@ public class BarcodeController {
 
         return "customer-barcode";  // Return to the same page
     }
-
+    private AppUser getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found: " + username));
+    }
 }

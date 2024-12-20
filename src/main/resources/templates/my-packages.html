@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>My Packages</title>
+  <!-- Bootstrap CSS -->
+  <link th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}" rel="stylesheet"/>
+  <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
+</head>
+<body>
+<div th:insert="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-5">
+  <h1 class="mb-4">My Packages</h1>
+
+  <form th:action="@{/data/search}" method="get" class="mb-4">
+    <div class="input-group">
+      <input type="text" name="query" class="form-control" placeholder="Search for a barcode"/>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+
+  <!-- Barcode Table -->
+  <table class="table table-bordered table-striped">
+    <thead class="thead-dark">
+    <tr>
+      <th>Barcode</th>
+      <th>Details</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="barcode : ${barcodes.content}">
+      <td th:text="${barcode.barcode}"></td>
+      <td>
+        <div th:if="${barcode != null}">
+          <a th:href="@{/shipments/details/{id}(id=${barcode.id})}" class="btn btn-info">Details</a>
+        </div>
+        <div th:if="${barcode == null}">
+          <span class="text-danger">No details available for this barcode</span>
+        </div>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination Arrows -->
+  <nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" th:classappend="${barcodes.hasPrevious() ? '' : 'disabled'}">
+        <a class="page-link" th:href="@{/my-packages(page=${barcodes.number - 1}, size=${barcodes.size})}" aria-label="Previous">
+          <span aria-hidden="true">&laquo; Previous</span>
+        </a>
+      </li>
+      <li class="page-item" th:classappend="${barcodes.hasNext() ? '' : 'disabled'}">
+        <a class="page-link" th:href="@{/my-packages(page=${barcodes.number + 1}, size=${barcodes.size})}" aria-label="Next">
+          <span aria-hidden="true">Next &raquo;</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+</body>
+</html>

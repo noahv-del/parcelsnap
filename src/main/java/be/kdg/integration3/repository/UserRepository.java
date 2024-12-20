@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<AppUser,Long> {
-    //Optional<User> findById(Long id);
     Optional<AppUser> findByUsername(String username);
 
     @Query("SELECT u FROM AppUser u WHERE LOWER(u.username) LIKE LOWER(CONCAT('%', CAST(:username AS string), '%'))")
