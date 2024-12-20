@@ -42,7 +42,7 @@ public class PredictionController {
             model.addAttribute("error", "Error occurred: " + e.getMessage());
         }
 
-        return "store_owner_stats";
+        return "stats";
     }
 
 
