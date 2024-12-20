@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <EEPROM.h>
+#include <Base64.hpp>
 #if defined(ARDUINO_UNOR4_WIFI)
 #include <WiFiS3.h>
 #elif defined(ARDUINO_PORTENTA_C33)
@@ -37,9 +38,10 @@ const byte VALID_CREDENTIALS_FLAG = 0xAA;
 void printMacAddress(byte mac[]);
 void loadCredentials();
 void saveCredentials();
-String base64Encode(const String& input);
 void sendBarcode(const String& barcode);
 void handleWebInterface();
+String urlDecode(const String& str);
+int hexToInt(char c);
 
 void printMacAddress(byte mac[]) {
   for (int i = 5; i >= 0; i--) {
@@ -121,87 +123,47 @@ void setup() {
   loadCredentials();
 }
 
-// helper function for Base64 encoding
-String base64Encode(const String& input) {
-  const char* CODES = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
-  String encoded = "";
-  int i = 0;
-  
-  while (i < input.length()) {
-    uint8_t b1 = i < input.length() ? (uint8_t)input.charAt(i++) : 0;
-    uint8_t b2 = i < input.length() ? (uint8_t)input.charAt(i++) : 0;
-    uint8_t b3 = i < input.length() ? (uint8_t)input.charAt(i++) : 0;
-    
-    uint8_t c1 = b1 >> 2;
-    uint8_t c2 = ((b1 & 0x3) << 4) | (b2 >> 4);
-    uint8_t c3 = ((b2 & 0xf) << 2) | (b3 >> 6);
-    uint8_t c4 = b3 & 0x3f;
-    
-    encoded += CODES[c1];
-    encoded += CODES[c2];
-    encoded += (i > (input.length() + 1)) ? '=' : CODES[c3];
-    encoded += (i > input.length()) ? '=' : CODES[c4];
-  }
-  return encoded;
-}
-
 void sendBarcode(const String& barcode) {
-  String path = "/api/barcodes";
-  String contentType = "application/json";
-  String postData = "{\"barcode\":\"" + barcode + "\"}";
+    String path = "/api/barcodes";
+    String contentType = "application/json";
+    String postData = "{\"barcode\":\"" + barcode + "\"}";
 
-  Serial.println("\n--- Starting HTTP Request ---");
-  Serial.println("POST Data: " + postData);
+    if (client.connect("10.134.178.170", 80)) {
+        // Create auth string and encode using the library
+        String auth = username + ":" + password;
+        
+        // Calculate required base64 length
+        unsigned int encodedLength = encode_base64_length(auth.length());
+        unsigned char* encodedAuth = new unsigned char[encodedLength + 1];
+        
+        // Encode using library function
+        encode_base64((const unsigned char*)auth.c_str(), auth.length(), encodedAuth);
+        String encodedAuthStr = String((char*)encodedAuth);
+        delete[] encodedAuth;
 
-  if (client.connect("10.134.178.170", 80)) {
-    // Prepare headers
-    String headers = "POST " + path + " HTTP/1.1\r\n";
-    headers += "Host: 10.134.178.170\r\n";
-    headers += "Content-Type: " + contentType + "\r\n";
-    
-    // Add auth header if credentials exist
-    if (username.length() > 0 && password.length() > 0) {
-      String auth = username + ":" + password;
-      String encodedAuth = base64Encode(auth);
-      headers += "Authorization: Basic " + encodedAuth + "\r\n";
-      Serial.println("Auth header added: Basic " + encodedAuth);
-    } else {
-      Serial.println("No credentials set - skipping auth header");
-    }
-    
-    headers += "Content-Length: " + String(postData.length()) + "\r\n";
-    headers += "\r\n";
+        // Debug logging
+        Serial.println("Raw auth string: " + auth);
+        Serial.println("Base64 encoded: " + encodedAuthStr);
 
-    // Log full request
-    Serial.println("Sending headers:");
-    Serial.println(headers);
+        // Send request with headers
+        client.println("POST " + path + " HTTP/1.1");
+        client.println("Host: 10.134.178.170");
+        client.println("Authorization: Basic " + encodedAuthStr);
+        client.println("Content-Type: " + contentType);
+        client.println("Content-Length: " + String(postData.length()));
+        client.println("Connection: close");
+        client.println();
+        client.println(postData);
 
-    // Send request
-    client.print(headers);
-    client.println(postData);
-
-    while (client.connected()) {
-      if (client.available()) {
-        String line = client.readStringUntil('\n');
-        Serial.println(line);
-        if (line == "\r") {
-          break;
+        // Read response
+        while (client.connected()) {
+            String line = client.readStringUntil('\n');
+            Serial.println(line);
+            if (line == "\r") break;
         }
-      }
+
+        client.stop();
     }
-
-    String response = "";
-    while (client.available()) {
-      response += client.readStringUntil('\n');
-    }
-
-    Serial.print("Response: ");
-    Serial.println(response);
-
-    client.stop();
-  } else {
-    Serial.println("Connection failed");
-  }
 }
 
 void handleWebInterface() {
@@ -235,11 +197,11 @@ void handleWebInterface() {
                                 // Extract username
                                 int userStart = postBody.indexOf("username=") + 9;
                                 int userEnd = postBody.indexOf("&", userStart);
-                                username = postBody.substring(userStart, userEnd);
+                                username = urlDecode(postBody.substring(userStart, userEnd));
                                 
                                 // Extract password
                                 int passStart = postBody.indexOf("password=") + 9;
-                                password = postBody.substring(passStart);
+                                password = urlDecode(postBody.substring(passStart));
                                 
                                 // Debug output
                                 Serial.println("Credentials updated:");
@@ -322,4 +284,30 @@ void saveCredentials() {
     }
     
     EEPROM.end(); // Required for UNO R4 WiFi
+}
+
+String urlDecode(const String& str) {
+    String decoded = "";
+    char c;
+    for (int i = 0; i < str.length(); i++) {
+        if (str[i] == '%') {
+            if (i + 2 < str.length()) {
+                c = (hexToInt(str[i + 1]) << 4) | hexToInt(str[i + 2]);
+                decoded += c;
+                i += 2;
+            }
+        } else if (str[i] == '+') {
+            decoded += ' ';
+        } else {
+            decoded += str[i];
+        }
+    }
+    return decoded;
+}
+
+int hexToInt(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return 0;
 }

@@ -55,17 +55,19 @@ public class SecurityConfig {
                     httpForm.loginPage("/login").permitAll();
                     httpForm.defaultSuccessUrl("/home", true);
                 })
-                // Enable Basic Authentication
+                // Enable Basic Authentication with default settings
                 .httpBasic(Customizer.withDefaults())
                 // Configure authorization rules
                 .authorizeHttpRequests(registry -> {
                     registry
-                            .requestMatchers("/how-it-works", "/contact", "/features", "/", "/home", "/register", "/webjars/**").permitAll()
+                            // Public endpoints that don't require authentication
+                            .requestMatchers("/how-it-works", "/contact", "/features", "/", "/home", "/register", "/webjars/**", "/login").permitAll()
                             .requestMatchers(HttpMethod.POST, "/profile/*/upload-image").permitAll()
                             .requestMatchers("/images/user/**").permitAll()
-                            .requestMatchers("/data").hasAuthority("store_owner")
+                            // Protected endpoints that require specific roles
+                            .requestMatchers("/data", "/api/barcodes").hasAuthority("store_owner")
                             .requestMatchers("/customer/barcode").hasAuthority("customer")
-                            .requestMatchers("/api/barcodes").hasAuthority("store_owner")
+                            // All other endpoints require authentication
                             .anyRequest().authenticated();
                 })
                 .build();
