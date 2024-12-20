@@ -45,4 +45,10 @@ public interface BarcodeRepository extends JpaRepository<Barcode, Long> {
 
     @Query("SELECT b FROM Barcode b WHERE b.barcode = :barcode")
     Optional<Barcode> findByBarcode(@Param("barcode") String barcode);
+
+    @Query("SELECT b from Barcode b WHERE b.storeOwner.id = :storeOwnerId")
+    Page<Barcode> findByStoreId(@Param("storeOwnerId") long storeOwnerId, Pageable pageable);
+
+    Page<Barcode> findByCustomerId(Long customerId, Pageable pageable);
+
 }
