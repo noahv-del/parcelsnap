@@ -1,12 +1,14 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 import pandas as pd
 import joblib
 
+# Load the trained model
 model_file = 'best_model.pkl'
 model = joblib.load(model_file)
 
 app = Flask(__name__)
-
+CORS(app)  # Enable CORS for all routes
 
 @app.route('/predict', methods=['GET'])
 def predict_least_busy_hour():
@@ -28,7 +30,7 @@ def predict_least_busy_hour():
     })
 
     # Convert 'pickup_date' to numerical format (seconds since epoch)
-    future_data['pickup_date'] = pd.to_datetime(future_data['pickup_date']).astype(int) / 10 ** 9
+    future_data['pickup_date'] = pd.to_datetime(future_data['pickup_date']).view('int64') / 10 ** 9
 
     # Predict pickup counts for the given date
     predictions = model.predict(future_data)
@@ -45,6 +47,5 @@ def predict_least_busy_hour():
         'predicted_pickup_count': int(least_pickup_count)
     })
 
-
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()

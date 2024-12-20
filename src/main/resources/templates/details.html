@@ -5,6 +5,7 @@
     <title>Shipment Details</title>
     <link th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}" rel="stylesheet"/>
     <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
+    <script th:src="@{/js/shipment-details.js}" defer></script>
 </head>
 <body>
 <div th:insert="~{fragments/navbar :: navbar}"></div>
@@ -30,6 +31,16 @@
                 <p class="text-danger" th:text="${errorMessage}">Shipment not found.</p>
             </div>
         </div>
+    </div>
+    <!-- When should a user pick up their package -->
+    <div class="mt-5">
+        <h2>Find the Best Time to Pick Up</h2>
+        <div class="mb-3">
+            <label for="dateInput" class="form-label">Select Date:</label>
+            <input type="date" id="dateInput" class="form-control" />
+        </div>
+        <button class="btn btn-primary" id="checkBestTimeBtn">Check Best Time</button>
+        <div id="bestTimeContainer" class="mt-3"></div>
     </div>
 
     <a th:href="@{/data}" class="btn btn-primary mt-4">Back to List</a>
