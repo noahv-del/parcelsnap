@@ -11,15 +11,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const apiUrl = `http://10.134.178.170:8000/predict?date=${selectedDate}`;
-        console.log("trying to predict best time for "+selectedDate);
-        console.log("calling "+apiUrl)
+        console.log("Trying to predict the least busy hour for " + selectedDate);
+        console.log("Calling " + apiUrl);
         try {
             const response = await fetch(apiUrl);
             if (response.ok) {
                 const data = await response.json();
-                bestTimeContainer.innerHTML = `<p class="text-success"><strong>Best Time to Pick Up:</strong> ${data.bestTime}</p>`;
+                bestTimeContainer.innerHTML = `
+                    <p class="text-success">
+                        <strong>Date:</strong> ${data.date}<br>
+                        <strong>Least Busy Hour:</strong> ${data.least_busy_hour}:00<br>
+                    </p>`;
             } else {
-                bestTimeContainer.innerHTML = '<p class="text-danger">Could not fetch the best time. Please try again later.</p>';
+                bestTimeContainer.innerHTML = '<p class="text-danger">Could not fetch the prediction. Please try again later.</p>';
             }
         } catch (error) {
             bestTimeContainer.innerHTML = '<p class="text-danger">Error fetching data. Please check your connection.</p>';
