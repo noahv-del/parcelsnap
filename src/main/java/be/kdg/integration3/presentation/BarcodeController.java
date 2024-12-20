@@ -225,44 +225,61 @@ public class BarcodeController {
 
     @PostMapping("/data/update-customer")
     public String updateCustomer(@RequestParam("id") Long id, @RequestParam("customer") String customerName) {
+        logger.info("Received request to update customer for barcode ID: {} with customer name: {}", id, customerName);
+
         // Find the barcode by its ID
         Optional<Barcode> barcodeOpt = barcodeRepository.findById(id);
 
         if (barcodeOpt.isPresent()) {
             Barcode barcode = barcodeOpt.get();
+            logger.info("Barcode found for ID: {}. Barcode details: {}", id, barcode);
 
-            // Find the AppUser (customer) by customer name (or other criteria)
             Optional<AppUser> customerOpt = userRepository.findByUsername(customerName); // Assuming you have this method
 
             if (customerOpt.isPresent()) {
                 AppUser customer = customerOpt.get();
-                barcode.setCustomer(customer);  // Set the AppUser object to the barcode
+                logger.info("Customer found with username: {}. Customer details: {}", customerName, customer);
+
+                barcode.setCustomer(customer);
                 barcode.getCustomer().setUsername(customer.getUsername());
-                barcodeRepository.save(barcode);  // Save the updated barcode
-                logger.info("Updated customer for barcode {}: {}", id, customerName);
+                barcodeRepository.save(barcode); // Save the updated barcode
+                logger.info("Updated customer for barcode ID {}: {}", id, customerName);
 
                 // Send email if customer has an email address
-                if (customer.getEmail() != null && !customer.getEmail().isEmpty()) {
+                String customerEmail = customer.getEmail() != null ? customer.getEmail().trim() : null;
+                if (customerEmail != null && !customerEmail.isEmpty() && isValidEmail(customerEmail)) {
+                    logger.info("Preparing to send email to customer. Email: {}, Subject: {}, Body: {}",
+                            customerEmail, "Package Arrived",
+                            "Dear " + customer.getUsername() + ",\n\nYour package is in Store.\n\nRegards,\nParcelSnap Team");
                     try {
-                        mailService.sendEmail(customer.getEmail(), "Package Arrived",
+                        mailService.sendEmail(customerEmail, "Package Arrived",
                                 "Dear " + customer.getUsername() + ",\n\nYour package is in Store.\n\nRegards,\nParcelSnap Team");
-                        logger.info("Email sent successfully to {}", customer.getEmail());
+                        logger.info("Email sent successfully to {}", customerEmail);
+                    } catch (jakarta.mail.SendFailedException e) {
+                        logger.error("Invalid recipient address for email: {}. Error: {}", customerEmail, e.getMessage());
                     } catch (Exception e) {
-                        logger.error("Failed to send email to {}: {}", customer.getEmail(), e.getMessage());
+                        logger.error("Failed to send email to {}. Error: {}", customerEmail, e.getMessage());
                     }
                 } else {
-                    logger.warn("Customer {} does not have a valid email address.", customerName);
+                    logger.warn("Customer {} does not have a valid email address. Email: {}", customerName, customerEmail);
                 }
             } else {
                 // Handle case where customer is not found
-                logger.error("Customer not found with name: {}", customerName);
+                logger.error("Customer not found with username: {}", customerName);
             }
         } else {
             // Handle case where barcode is not found
             logger.error("Barcode not found with ID: {}", id);
         }
 
-        return "redirect:/data";// Redirect back to data page
+        logger.info("Completed request to update customer for barcode ID: {}", id);
+        return "redirect:/data";
+    }
+
+    // Utility method for email validation
+    private boolean isValidEmail(String email) {
+        String emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$";
+        return email != null && email.matches(emailRegex);
     }
 
     @PostMapping("/data/remove-customer")

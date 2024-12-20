@@ -1,12 +1,10 @@
 package be.kdg.integration3.service;
 
-import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
-
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
 
 @Service
 public class MailService {
@@ -19,18 +17,18 @@ public class MailService {
     public void sendEmail(String to, String subject, String body) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
 
-        System.out.println("email" + to);
-        System.out.println("subject" + subject);
-        System.out.println("body" + body);
+        System.out.println("email: " + to);
+        System.out.println("subject: " + subject);
+        System.out.println("body: " + body);
 
-        mailSender.send(message);
-        message.setFrom("parcelsnap@outlook.com"); // Adjust as needed
-        message.setRecipient(MimeMessage.RecipientType.TO, new InternetAddress(to));
-        message.setSubject(subject);
-        message.setText(body);
+        MimeMessageHelper helper = new MimeMessageHelper(message, true);
+
+        // Set sender, recipient, subject, and body
+    helper.setFrom("ParcelSnap - Notifications");
+        helper.setTo(to);
+        helper.setSubject(subject);
+        helper.setText(body);
 
         mailSender.send(message);
     }
-
-
 }
