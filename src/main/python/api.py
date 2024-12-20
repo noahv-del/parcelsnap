@@ -1,13 +1,10 @@
 from flask import Flask, request, jsonify
 import pandas as pd
 import joblib
-import numpy as np
 
-# Load the trained model
 model_file = 'best_model.pkl'
 model = joblib.load(model_file)
 
-# Initialize Flask app
 app = Flask(__name__)
 
 
