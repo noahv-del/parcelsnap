@@ -24,7 +24,7 @@ public class MailService {
         MimeMessageHelper helper = new MimeMessageHelper(message, true);
 
         // Set sender, recipient, subject, and body
-    helper.setFrom("ParcelSnap - Notifications");
+    helper.setFrom("ParcelSnap");
         helper.setTo(to);
         helper.setSubject(subject);
         helper.setText(body);
