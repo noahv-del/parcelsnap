@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -49,19 +50,25 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                 .csrf(AbstractHttpConfigurer::disable)
+                // Configure form login
                 .formLogin(httpForm -> {
                     httpForm.loginPage("/login").permitAll();
                     httpForm.defaultSuccessUrl("/home", true);
                 })
+                // Enable Basic Authentication with default settings
+                .httpBasic(Customizer.withDefaults())
+                // Configure authorization rules
                 .authorizeHttpRequests(registry -> {
                     registry
-                            .requestMatchers("/how-it-works", "/contact", "/features", "/", "/home", "/register", "/webjars/**").permitAll();
-                    registry
+                            // Public endpoints that don't require authentication
+                            .requestMatchers("/how-it-works", "/contact", "/features", "/", "/home", "/register", "/webjars/**", "/login").permitAll()
                             .requestMatchers(HttpMethod.POST, "/profile/*/upload-image").permitAll()
                             .requestMatchers("/images/user/**").permitAll()
-                            .requestMatchers("/data").hasAuthority("store_owner")
-                            .requestMatchers("/customer/barcode").hasAuthority("customer");
-                    registry.anyRequest().authenticated();
+                            // Protected endpoints that require specific roles
+                            .requestMatchers("/data", "/api/barcodes").hasAuthority("store_owner")
+                            .requestMatchers("/customer/barcode").hasAuthority("customer")
+                            // All other endpoints require authentication
+                            .anyRequest().authenticated();
                 })
                 .build();
     }

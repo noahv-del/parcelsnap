@@ -13,6 +13,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import be.kdg.integration3.adapter.EventAdapter;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import be.kdg.integration3.domain.AppUser;
+import be.kdg.integration3.repository.UserRepository;
 
 import java.sql.Timestamp;
 import java.util.Map;
@@ -26,10 +31,11 @@ public class BarcodeRestController {
     private final ShippingService shippingService;
     private final UserRepository userRepository;
 
-    public BarcodeRestController(BarcodeRepository barcodeRepository, UserRepository userRepository,ShippingService shippingService) {
+    public BarcodeRestController(BarcodeRepository barcodeRepository, ShippingService shippingService, UserRepository userRepository) {
         this.barcodeRepository = barcodeRepository;
         this.userRepository = userRepository;
         this.shippingService = shippingService;
+        this.userRepository = userRepository;
     }
 
 
@@ -38,6 +44,15 @@ public class BarcodeRestController {
     public String addBarcodeFromJson(@RequestBody BarcodeRequest request) {
         try {
             Barcode barcode = EventAdapter.adapt(request);
+
+            // Get the authenticated user
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String username = authentication.getName();            AppUser storeOwner = userRepository.findByUsername(username)
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+
+            // Set the store owner
+            barcode.setStoreOwner(storeOwner);
+
             processAndFetchShipment(barcode);
             return "Processed and Saved Successfully";
         } catch (Exception e) {
