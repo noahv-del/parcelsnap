@@ -2,32 +2,88 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>ParcelSnap - Features</title>
+    <link rel="stylesheet" href="/CSS/overall.css">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
     <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
     <style>
-        html, body {
+        body {
+            background: linear-gradient(135deg, black, yellow);
+            color: white;
             font-family: 'Roboto', sans-serif;
-            height: 100%;
             margin: 0;
+            padding: 0;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
+
         .container {
             flex: 1;
-            display: flex;
-            flex-direction: column;
+            padding: 2rem;
+            text-align: center;
         }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.7);
+            margin-bottom: 2rem;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .features .col-md-4 {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .features .col-md-4:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .features i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #007bff;
+        }
+
         .features h4 {
             font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
         }
+
         .features p {
             font-size: 1rem;
+            line-height: 1.6;
+            color: #e0e0e0;
         }
+
         .footer {
             background-color: #f8f9fa;
             padding: 1rem 0;
             text-align: center;
             color: black;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .features .col-md-4 {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
         }
     </style>
 </head>

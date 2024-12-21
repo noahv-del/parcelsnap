@@ -2,27 +2,94 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>ParcelSnap - Contact</title>
+    <link rel="stylesheet" href="/CSS/overall.css">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
     <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
     <style>
-        html, body {
+        body {
+            background: linear-gradient(135deg, black, yellow);
+            color: white;
             font-family: 'Roboto', sans-serif;
-            height: 100%;
             margin: 0;
+            padding: 0;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
 
         .container {
             flex: 1;
-            display: flex;
-            flex-direction: column;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
         }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.7);
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #ced4da;
+            padding: 10px;
+            font-size: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.6);
+            outline: none;
+        }
+
+        textarea.form-control {
+            resize: none;
+        }
+
+        body > div.container.py-5 > form > button{
+            color: white;
+            border-radius: 10px;
+            font-weight: bold;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border: none;
+            transition: background-color 0.3s ease-in-out, transform 0.2s ease-in-out;
+        }
+        body > div.container.py-5 > form > button:hover{
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
         .footer {
             background-color: #f8f9fa;
             padding: 1rem 0;
             text-align: center;
             color: black;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .form-control {
+                font-size: 14px;
+                padding: 8px;
+            }
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
         }
     </style>
 </head>

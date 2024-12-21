@@ -2,26 +2,88 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>ParcelSnap - How It Works</title>
+    <link rel="stylesheet" href="/CSS/overall.css">
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
     <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
     <style>
-        html, body {
+        body {
+            background: linear-gradient(135deg, black, yellow);
+            color: white;
             font-family: 'Roboto', sans-serif;
-            height: 100%;
             margin: 0;
+            padding: 0;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
+
         .container {
             flex: 1;
-            display: flex;
-            flex-direction: column;
+            padding: 2rem;
+            text-align: center;
         }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.7);
+            margin-bottom: 2rem;
+        }
+
+        h4 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #007bff;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .row .col-md-6 {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .row .col-md-6:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
         .footer {
             background-color: #f8f9fa;
             padding: 1rem 0;
             text-align: center;
             color: black;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            h4 {
+                font-size: 1.25rem;
+            }
+            p {
+                font-size: 0.9rem;
+            }
+            .row .col-md-6 {
+                padding: 1.5rem;
+            }
         }
     </style>
 </head>

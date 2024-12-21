@@ -4,6 +4,118 @@
     <title>Register</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
     <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, black, yellow);
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: white;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .form-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #f0f0f0;
+            text-align: left;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: none;
+            padding: 15px;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            background-color: #ffffff;
+            color: #000;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border: none;
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.8);
+        }
+
+        .btn {
+            background-color: #28a745;
+            color: #ffffff;
+            font-size: 1.2rem;
+            padding: 12px 0;
+            border-radius: 10px;
+            border: none;
+            width: 100%;
+            font-weight: bold;
+            box-shadow: 0 5px 10px rgba(40, 167, 69, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: #218838;
+            box-shadow: 0 8px 15px rgba(40, 167, 69, 0.6);
+            transform: translateY(-3px);
+        }
+
+        .text-center p {
+            margin-top: 1.5rem;
+            font-size: 1rem;
+            color: #e0e0e0;
+            text-align: center;
+        }
+
+        .text-center a {
+            color: #28a745;
+            font-weight: bold;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .text-center a:hover {
+            color: #218838;
+            text-decoration: underline;
+        }
+
+        #storeNameField {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 2rem;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            .btn {
+                font-size: 1rem;
+            }
+        }
+
+    </style>
 </head>
 <body>
 <div class="container mt-5">
@@ -45,7 +157,8 @@
                     <button type="submit" class="btn btn-success">Register</button>
                 </div>
                 <div class="text-center mt-3">
-                    <p>Already have an account? <a th:href="@{/login}">Login here</a></p>
+                    <p>Already have an account?</p>
+                    <a th:href="@{/login}">Login here</a>
                 </div>
             </form>
         </div>

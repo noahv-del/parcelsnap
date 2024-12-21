@@ -1,9 +1,10 @@
 <!-- src/main/resources/templates/fragments/navbar.html -->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<body>
+<head>
+</head>
 <div th:fragment="navbar">
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container-fluid">
             <!-- Brand -->
             <a class="navbar-brand" href="/">ParcelSnap</a>
@@ -12,49 +13,43 @@
             </button>
 
             <!-- Navbar Links -->
-            <div class="collapse navbar-collapse d-flex justify-content-between" id="navbarNav">
-                <div th:if="${#authentication == null or not (#authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails))}" >
-                    <ul class="navbar-nav">
-                        <li class="nav-item"><a class="nav-link" href="/features">Features</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/how-it-works">How It Works</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
-                    </ul>
-                </div>
-                <!-- Links for Logged-In Users -->
-                <div th:if="${#authentication != null and #authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails)}" class="d-flex justify-content-between w-100">
-                    <ul class="navbar-nav">
-                        <li class="nav-item" th:if="${#authentication.principal.role == 'store_owner'}">
-                            <a class="nav-link" href="/add">Add Barcode</a>
-                        </li>
-                        <li class="nav-item" th:if="${#authentication.principal.role == 'store_owner'}">
-                            <a class="nav-link" href="/data">Orders</a>
-                        </li>
-                        <li class="nav-item" th:if="${#authentication.principal.role == 'customer'}">
-                            <a class="nav-link" href="/customer/barcode">My Packages</a>
-                        </li>
-                        <li class="nav-item" th:if="${#authentication.principal.role == 'store_owner'}">
-                            <a class="nav-link" href="/stats">Statistics</a>
-                        </li>
-                    </ul>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Links for Guests -->
+                <ul class="navbar-nav me-auto" th:if="${#authentication == null or not (#authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails))}">
+                    <li class="nav-item"><a class="nav-link" href="/features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/how-it-works">How It Works</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
+                </ul>
 
-                    <!-- User Dropdown -->
-                    <div class="d-flex align-items-center">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <strong th:text="${#authentication.principal.username}" style="color: black;"></strong>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                            <li>
-                                <a class="dropdown-item" th:href="@{'/profile/' + ${#authentication.principal.id}}">Profile</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" th:href="@{/logout}">Logout</a>
-                            </li>
-                        </ul>
-                    </div>
+                <!-- Links for Logged-In Users -->
+                <ul class="navbar-nav me-auto" th:if="${#authentication != null and #authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails)}">
+                    <li class="nav-item" th:if="${#authentication.principal.role == 'store_owner'}">
+                        <a class="nav-link" href="/add">Add Barcode</a>
+                    </li>
+                    <li class="nav-item" th:if="${#authentication.principal.role == 'store_owner'}">
+                        <a class="nav-link" href="/data">Orders</a>
+                    </li>
+                    <li class="nav-item" th:if="${#authentication.principal.role == 'customer'}">
+                        <a class="nav-link" href="/customer/barcode">My Packages</a>
+                    </li>
+                    <li class="nav-item" th:if="${#authentication.principal.role == 'store_owner'}">
+                        <a class="nav-link" href="/stats">Statistics</a>
+                    </li>
+                </ul>
+
+                <!-- User Dropdown -->
+                <div class="d-flex align-items-center" th:if="${#authentication != null and #authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails)}">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <strong th:text="${#authentication.principal.username}" style="color: white;"></strong>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li><a class="dropdown-item" th:href="@{'/profile/' + ${#authentication.principal.id}}">Profile</a></li>
+                        <li><a class="dropdown-item" th:href="@{/logout}">Logout</a></li>
+                    </ul>
                 </div>
 
                 <!-- Login/Sign-Up for Guests -->
-                <div th:if="${#authentication == null or not (#authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails))}" class="ms-auto">
+                <div th:if="${#authentication == null or not (#authentication.principal instanceof T(be.kdg.integration3.security.CustomUserDetails))}">
                     <a class="btn btn-outline-primary me-2" th:href="@{/login}">Login</a>
                     <a class="btn btn-outline-success" th:href="@{/register}">Sign Up</a>
                 </div>
@@ -62,5 +57,3 @@
         </div>
     </nav>
 </div>
-</body>
-</html>
