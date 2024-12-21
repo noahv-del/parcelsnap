@@ -35,7 +35,6 @@ public class BarcodeRestController {
         this.barcodeRepository = barcodeRepository;
         this.userRepository = userRepository;
         this.shippingService = shippingService;
-        this.userRepository = userRepository;
     }
 
 
