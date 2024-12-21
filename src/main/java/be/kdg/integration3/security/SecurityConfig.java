@@ -62,6 +62,7 @@ public class SecurityConfig {
                     registry
                             // Public endpoints that don't require authentication
                             .requestMatchers("/how-it-works", "/contact", "/features", "/", "/home", "/register", "/webjars/**", "/login").permitAll()
+                            .requestMatchers("/js/**", "/css/**", "/images/**", "/webjars/**").permitAll() // Allow static resources
                             .requestMatchers(HttpMethod.POST, "/profile/*/upload-image").permitAll()
                             .requestMatchers("/images/user/**").permitAll()
                             // Protected endpoints that require specific roles
