@@ -3,11 +3,11 @@ package be.kdg.integration3.service;
 import be.kdg.integration3.domain.AppUser;
 import be.kdg.integration3.repository.UserRepository;
 import be.kdg.integration3.security.CustomUserDetails;
-import jakarta.servlet.ServletContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,15 +16,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Optional;
 
 @Service
-public class UserService implements org.springframework.security.core.userdetails.UserDetailsService {
+public class UserService implements UserDetailsService {
 
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
-
     private final UserRepository repository;
-    private final String UPLOAD_DIR = "resources/static/images";
 
     @Autowired
     public UserService(UserRepository repository) {
@@ -46,12 +45,11 @@ public class UserService implements org.springframework.security.core.userdetail
     }
 
 
-    /**
-     * Save a user's profile with the uploaded image.
-     */
-    /**
-     * Save a user's profile with the uploaded image.
-     */
+    public List<AppUser> getUserSuggestions(String query) {
+        logger.debug("Fetching user suggestions for query: {}", query);
+        return repository.findByUsernameContainingIgnoreCase(query);
+    }
+
     public AppUser saveUserWithImage(AppUser appUser, MultipartFile profileImage) throws IOException {
         logger.debug("Attempting to save user with ID: {} and profile image.", appUser.getId());
 
@@ -81,12 +79,7 @@ public class UserService implements org.springframework.security.core.userdetail
             // Save the image to the file system
             Path destinationPath = uploadPath.resolve(fileName);
             logger.debug("Saving file to: {}", destinationPath.toString());
-            try {
-                profileImage.transferTo(destinationPath.toFile());
-            } catch (IOException e) {
-                logger.error("Failed to save file: {}", destinationPath.toString(), e);
-                throw new RuntimeException("Failed to save file. Please try again.", e);
-            }
+            profileImage.transferTo(destinationPath.toFile());
 
             // Set the relative file path in the user's profile (e.g., "uploads/images/user/filename.jpg")
             appUser.setProfileImagePath("/images/user/" + fileName);
@@ -101,12 +94,21 @@ public class UserService implements org.springframework.security.core.userdetail
         return savedUser;
     }
 
-
-    /**
-     * Find a user by ID.
-     */
     public Optional<AppUser> getUserById(Long id) {
         logger.debug("Fetching user with ID: {}", id);
         return repository.findById(id);
+    }
+
+    public List<AppUser> findByUsernameContainingIgnoreCase(String username) {
+        return repository.findByUsernameContainingIgnoreCase(username);
+    }
+
+    public Optional<AppUser> findByUsername(String username){
+        return repository.findByUsername(username);
+    }
+
+    public AppUser save(AppUser appUser) {
+        repository.save(appUser);
+        return appUser;
     }
 }
