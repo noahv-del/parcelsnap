@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Store Statistics</title>
-    <script type="module" src="/JS/chart.min.js"></script>
-    <link rel="stylesheet" href="/CSS/stats.css">
-    <script type="module" src="/JS/store_owner_stats.js"></script>
-    <script type="module" src="/JS/busy_customer_hours.js"></script>
-    <script type="module" src="/JS/monthly_stats.js"></script>
+    <script type="module" src="/js/chart.min.js"></script>
+    <link rel="stylesheet" href="/css/stats.css">
+    <script type="module" src="/js/store_owner_stats.js"></script>
+    <script type="module" src="/js/busy_customer_hours.js"></script>
+    <script type="module" src="/js/monthly_stats.js"></script>
     <link th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}" rel="stylesheet" />
     <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
     <style>
@@ -180,9 +180,7 @@
     <div class="chart-container">
         <canvas id="popularTimesChart" aria-label="Chart showing real-time parcel intake trends"></canvas>
     </div>
-    <div class="text-center">
-        <p class="live-label" id="liveLabel">Live: Less busy than usual</p>
-    </div>
+
 </div>
 
 
