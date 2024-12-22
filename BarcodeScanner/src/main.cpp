@@ -8,7 +8,7 @@
 #else
 #error "Unsupported board for this sketch!"
 #endif
-#include "webpage.h"
+#include "webpage.hpp"
 
 // Add web server
 WiFiServer server(80);
