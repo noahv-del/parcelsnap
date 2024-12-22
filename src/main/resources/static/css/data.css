@@ -1,5 +1,5 @@
 body {
-    background: linear-gradient(135deg, black, yellow);
+    background-color:  darkgoldenrod;
     font-family: 'Roboto', sans-serif;
     margin: 0;
     color: white;
@@ -28,11 +28,6 @@ h1 {
     font-size: 1rem;
     background-color: #ffffff;
     color: #000;
-}
-
-.form-control:focus {
-    outline: none;
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.8);
 }
 
 .table-responsive {
@@ -76,21 +71,30 @@ button {
 }
 
 .btn-primary {
-    background-color: #007bff;
-    color: #fff;
+    background-color: #b8860b;
+    color: black;
 }
 
 .btn-primary:hover {
-    background-color: #0056b3;
+    background-color: #805d07;
+}
+
+.btn-info {
+    background-color: #93B80B;
+    color: #fff;
+}
+
+.btn-info:hover {
+    background-color: #59b80b;
 }
 
 .btn-success {
-    background-color: #28a745;
+    background-color: #B82F0B;
     color: #fff;
 }
 
 .btn-success:hover {
-    background-color: #218838;
+    background-color: #b8360b;
 }
 
 @media (max-width: 768px) {
