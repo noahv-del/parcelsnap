@@ -223,6 +223,29 @@ public class BarcodeController {
         return "redirect:/data";
     }
 
+    @PostMapping("/contact")
+    public String sendContactForm(@RequestParam("name") String name,
+                                  @RequestParam("email") String email,
+                                  @RequestParam("message") String message,
+                                  Model model) {
+        logger.info("Received request to send contact email");
+        try {
+            String subject = "New Contact Form Submission from " + name;
+            String body = "You have received a new message:\n\n" +
+                    "Name: " + name + "\n" +
+                    "Email: " + email + "\n" +
+                    "Message: " + message;
+
+            // Send the email
+            mailService.sendEmail("parcelsnap@techwijs.be", subject, body);
+            model.addAttribute("successMessage", "Your message has been sent successfully.");
+        } catch (Exception e) {
+            logger.error("Error sending contact email", e);
+            model.addAttribute("errorMessage", "There was an error sending your message");
+        }
+        return "contact";
+    }
+
     @PostMapping("/data/update-customer")
     public String updateCustomer(@RequestParam("id") Long id, @RequestParam("customer") String customerName) {
         logger.info("Received request to update customer for barcode ID: {} with customer name: {}", id, customerName);

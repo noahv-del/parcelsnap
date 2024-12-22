@@ -4,52 +4,38 @@
     <title>ParcelSnap - Contact</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
     <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
-    <style>
-        html, body {
-            font-family: 'Roboto', sans-serif;
-            height: 100%;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .container {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        .footer {
-            background-color: #f8f9fa;
-            padding: 1rem 0;
-            text-align: center;
-            color: black;
-        }
-    </style>
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
 <div th:insert="~{fragments/navbar :: navbar}"></div>
 
-<div class="container py-5">
+<main class="container py-5">
     <h1 class="text-center mb-4">Contact Us</h1>
-    <form>
+    <form th:action="@{/contact}" th:method="post">
         <div class="mb-3">
             <label for="name" class="form-label">Name</label>
-            <input type="text" id="name" class="form-control" required>
+            <input type="text" id="name" name="name" class="form-control" required>
         </div>
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
-            <input type="email" id="email" class="form-control" required>
+            <input type="email" id="email" name="email" class="form-control" required>
         </div>
         <div class="mb-3">
             <label for="message" class="form-label">Message</label>
-            <textarea id="message" class="form-control" rows="5" required></textarea>
+            <textarea id="message" name="message" class="form-control" rows="5" required></textarea>
         </div>
         <button type="submit" class="btn btn-primary">Send Message</button>
     </form>
-</div>
 
-<footer class="footer">
-    <p>&copy; 2024 ParcelSnap. All Rights Reserved.</p>
+    <div th:if="${successMessage}" class="alert alert-success mt-3" role="alert">
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger mt-3" role="alert">
+        <span th:text="${errorMessage}"></span>
+    </div>
+</main>
+
+<footer class="bg-light text-center py-3 mt-auto">
+    <p class="mb-0">&copy; 2024 ParcelSnap. All Rights Reserved.</p>
 </footer>
 </body>
 </html>
