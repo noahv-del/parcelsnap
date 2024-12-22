@@ -17,8 +17,8 @@
 <div th:insert="~{fragments/navbar :: navbar}"></div>
 
 <!-- Real-Time Parcel Intake Section -->
+<h1 class="text-center">Real-Time Parcel Intake</h1>
 <div class="container mt-5">
-    <h1 class="text-center">Real-Time Parcel Intake</h1>
     <div class="text-center mb-4">
         <label for="daySelector" class="form-label">Select Day:</label>
         <input type="date" id="daySelector" class="form-control w-50 mx-auto" aria-label="Select day for real-time parcel data">
@@ -31,11 +31,11 @@
     </div>
 </div>
 
-
+<hr />
 
 <!-- Monthly Parcel Trends Section -->
+<h1 class="text-center">Monthly Parcel Trends</h1>
 <div class="container mt-5">
-    <h1 class="text-center">Monthly Parcel Trends</h1>
     <div class="text-center mb-4">
         <label for="yearSelector" class="form-label">Select Year:</label>
         <input type="number" id="yearSelector" th:value="${currentYear}" class="form-control w-50 mx-auto" aria-label="Select year for monthly parcel trends">
