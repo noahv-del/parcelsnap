@@ -25,7 +25,6 @@ public class Shipment {
         this.id = id;
     }
 
-
     public String getBarcode() {
         return barcode;
     }
