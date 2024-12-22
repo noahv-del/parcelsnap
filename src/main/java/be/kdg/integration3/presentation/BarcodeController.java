@@ -114,6 +114,27 @@ public class BarcodeController {
         return "my-packages"; // Thymeleaf template for "My Packages" page
     }
 
+    @GetMapping("/my-packages/search")
+    public String searchMyPackages(
+            @RequestParam("query") String query,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size,
+            Model model) {
+            
+        AppUser currentUser = getCurrentUser();
+        String cleanedQuery = query.trim();
+        Pageable pageable = PageRequest.of(page, size);
+        
+        Page<Barcode> barcodes = barcodeRepository.findByCustomerIdAndBarcodeContaining(
+            currentUser.getId(), 
+            cleanedQuery, 
+            pageable
+        );
+        
+        model.addAttribute("barcodes", barcodes);
+        return "my-packages";
+    }
+
     /**
      * Add barcode page view
      */
