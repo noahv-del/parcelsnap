@@ -57,9 +57,6 @@ public interface BarcodeRepository extends JpaRepository<Barcode, Long> {
             Pageable pageable
     );
 
-    @Query("SELECT b.id FROM Barcode b WHERE b.barcode = :barcode")
-    Long findIdByBarcode(@Param("barcode") String barcode);
-
     @Query("SELECT b FROM Barcode b " +
             "LEFT JOIN AppUser c ON b.customer.id = c.id " +
             "WHERE b.storeOwner.id = :storeOwnerId " +
@@ -69,4 +66,7 @@ public interface BarcodeRepository extends JpaRepository<Barcode, Long> {
             @Param("storeOwnerId") Long storeOwnerId,
             @Param("query") String query,
             Pageable pageable);
+
+
+
 }

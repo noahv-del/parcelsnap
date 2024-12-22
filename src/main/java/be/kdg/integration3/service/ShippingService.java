@@ -1,8 +1,5 @@
 package be.kdg.integration3.service;
 
-import be.kdg.integration3.domain.Shipment;
-import be.kdg.integration3.repository.BarcodeRepository;
-import be.kdg.integration3.repository.ShipmentRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
@@ -11,18 +8,16 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.util.Optional;
 
 @Service
 public class ShippingService {
-    private final ShipmentRepository shipmentRepository;
 
-    public ShippingService(ShipmentRepository shipmentRepository) {
-        this.shipmentRepository = shipmentRepository;
+    public ShippingService() {
     }
 
     public void fetchAndSaveShipment(String apiKey, String barcode) {
@@ -47,7 +42,6 @@ public class ShippingService {
                 ObjectMapper mapper = new ObjectMapper();
                 JsonNode rootNode = mapper.readTree(response.body());
 
-                // Extract shipment data
                 long shipmentId = Long.parseLong(rootNode.path("shipments").get(0).path("id").asText());
                 String service = rootNode.path("shipments").get(0).path("service").asText();
                 String origin = rootNode.path("shipments").get(0).path("origin").path("address").path("addressLocality").asText();
@@ -55,7 +49,7 @@ public class ShippingService {
                 String remark = rootNode.path("shipments").get(0).path("status").path("remark").asText();
                 String nextSteps = rootNode.path("shipments").get(0).path("status").path("nextSteps").asText();
 
-                // Save to database
+
                 saveToDB(barcode, shipmentId, service, origin, destination, remark, nextSteps);
             } else {
                 System.out.println("Error: " + response.statusCode());
@@ -100,8 +94,5 @@ public class ShippingService {
             e.printStackTrace();
         }
     }
-
-    public Optional<Shipment> findById(Long id) {
-        return shipmentRepository.findById(id);
-    }
 }
+
