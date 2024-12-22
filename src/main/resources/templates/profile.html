@@ -3,45 +3,39 @@
 <head>
     <title>Profile</title>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/profile.css}" />
     <script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}" defer></script>
-    <link rel="stylesheet" href="/css/profile.css">
 </head>
 <body>
-<div class="container-fluid m-0"> <!-- Changed to container-fluid -->
+<div class="container-fluid p-0">
     <div th:insert="~{fragments/navbar :: navbar}"></div>
-    <h1>User Profile</h1>
 
-    <!-- User Information Card -->
-    <div class="card">
+    <div class="text-center my-4">
+        <h1>User Profile</h1>
+    </div>
+
+    <div class="card mx-auto" style="max-width: 400px;">
         <div class="card-body text-center">
             <h5 class="card-title" th:text="${user.username}">Username</h5>
             <p class="card-text">Role: <span th:text="${user.role}">Role</span></p>
 
-            <!-- Profile Image -->
             <img th:if="${user.profileImagePath != null}"
                  th:src="${user.profileImagePath}"
                  alt="Profile Picture"
-                 class="img-thumbnail rounded-circle"
-                 style="width: 50px; height: 50px; object-fit: cover;">
-
+                 class="img-thumbnail">
         </div>
     </div>
 
-    <!-- Profile Image Upload Form -->
     <form th:action="@{/profile/{id}/upload-image(id=${user.id})}"
           method="post"
           enctype="multipart/form-data"
-          class="mt-4">
+          class="mt-4 mx-auto"
+          style="max-width: 400px;">
         <div class="mb-3">
             <label for="profileImage" class="form-label">Upload New Profile Image</label>
-            <input type="file"
-                   class="form-control"
-                   id="profileImage"
-                   name="profileImage"
-                   accept="image/*"
-                   required>
+            <input type="file" class="form-control" id="profileImage" name="profileImage" accept="image/*" required>
         </div>
-        <button type="submit" class="btn btn-primary">Upload</button>
+        <button type="submit" class="btn btn-warning w-100">Upload</button>
     </form>
 </div>
 </body>
