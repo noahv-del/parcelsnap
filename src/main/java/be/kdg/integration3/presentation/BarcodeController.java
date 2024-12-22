@@ -149,28 +149,18 @@ public class BarcodeController {
                                  @RequestParam(defaultValue = "0") int page,
                                  @RequestParam(defaultValue = "100") int size,
                                  Model model) {
-        String cleanedQuery = query.trim();  // Clean up the query
+        AppUser currentUser = getCurrentUser(); // Retrieve the current logged-in user
+        String cleanedQuery = query.trim();    // Clean up the query
 
-        // Define pagination and sorting
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
 
-        // Search for users by part of their username
-        List<AppUser> users = userRepository.findByUsernameContainingIgnoreCase(cleanedQuery);
+        // Fetch barcodes matching the query and current user's store owner ID
+        Page<Barcode> barcodes = barcodeRepository.findBarcodesByStoreOwnerAndQuery(
+                currentUser.getId(),
+                cleanedQuery,
+                pageable
+        );
 
-        Long customerId = null;
-        if (!users.isEmpty()) {
-            customerId = users.getFirst().getId();  // Take the first user or modify logic if needed
-        }
-
-        // Search for barcodes by the query (barcode or customer ID)
-        Page<Barcode> barcodes;
-        if (customerId != null) {
-            barcodes = barcodeRepository.findByBarcodeOrCustomer(cleanedQuery, customerId, pageable);
-        } else {
-            barcodes = barcodeRepository.findByBarcodeOrCustomer(cleanedQuery, null, pageable);
-        }
-
-        // Add the results to the model
         model.addAttribute("barcodes", barcodes);
         model.addAttribute("currentPage", barcodes.getNumber());
         model.addAttribute("totalPages", barcodes.getTotalPages());
@@ -178,6 +168,8 @@ public class BarcodeController {
         // Return the data view with search results
         return "data";
     }
+
+
 
 
     /**
