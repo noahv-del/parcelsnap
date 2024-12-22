@@ -1,7 +1,7 @@
 package be.kdg.integration3.presentation;
 
 import be.kdg.integration3.domain.AppUser;
-import be.kdg.integration3.repository.UserRepository;
+import be.kdg.integration3.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,12 +14,18 @@ import java.util.List;
 @RestController
 public class UserController {
     private final Logger logger = LoggerFactory.getLogger(UserController.class);
+
+    private final UserService userService;
+
     @Autowired
-    private UserRepository userRepository;
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
 
     @GetMapping("/data/search-suggestions")
     public List<AppUser> getUserSuggestions(@RequestParam("query") String query) {
         logger.info("Received query: {}", query);
-        return userRepository.findByUsernameContainingIgnoreCase(query);
+        return userService.getUserSuggestions(query);
     }
 }
+
