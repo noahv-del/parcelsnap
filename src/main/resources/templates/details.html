@@ -43,7 +43,10 @@
         <div id="bestTimeContainer" class="mt-3"></div>
     </div>
 
-    <a th:href="@{/data}" class="btn btn-primary mt-4">Back to List</a>
+    <div class="mt-4">
+        <a th:if="${#authentication.principal.role == 'store_owner'}" th:href="@{/data}" class="btn btn-primary">Back to Orders</a>
+        <a th:if="${#authentication.principal.role == 'customer'}" th:href="@{/my-packages}" class="btn btn-primary">Back to My Packages</a>
+    </div>
 </div>
 
 </body>
