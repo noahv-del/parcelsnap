@@ -99,20 +99,20 @@ public class BarcodeController {
         return "data"; // View name for Thymeleaf template
     }
 
-    @GetMapping("/my-packages")
-    public String getCustomerBarcodes(@RequestParam(defaultValue = "0") int page,
-                                      @RequestParam(defaultValue = "100") int size,
-                                      Model model) {
-        AppUser currentUser = getCurrentUser();
-        Page<Barcode> barcodes = barcodeRepository.findByCustomerId(currentUser.getId(), PageRequest.of(page, size));
+        @GetMapping("/my-packages")
+        public String getCustomerBarcodes(@RequestParam(defaultValue = "0") int page,
+                                          @RequestParam(defaultValue = "100") int size,
+                                          Model model) {
+            AppUser currentUser = getCurrentUser();
+            Page<Barcode> barcodes = barcodeRepository.findByCustomerId(currentUser.getId(), PageRequest.of(page, size));
 
-        // Add barcodes and pagination info to the model
-        model.addAttribute("barcodes", barcodes);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", barcodes.getTotalPages());
+            // Add barcodes and pagination info to the model
+            model.addAttribute("barcodes", barcodes);
+            model.addAttribute("currentPage", page);
+            model.addAttribute("totalPages", barcodes.getTotalPages());
 
-        return "my-packages"; // Thymeleaf template for "My Packages" page
-    }
+            return "my-packages"; // Thymeleaf template for "My Packages" page
+        }
 
     /**
      * Add barcode page view
@@ -149,26 +149,20 @@ public class BarcodeController {
                                  @RequestParam(defaultValue = "0") int page,
                                  @RequestParam(defaultValue = "100") int size,
                                  Model model) {
-        String cleanedQuery = query.trim();  // Clean up the query
+        // Get the currently logged-in user
+        AppUser currentUser = getCurrentUser();
+
+        // Retrieve the store owner's ID (modify this logic based on your application's context)
+        Long storeOwnerId = currentUser.getId();
+
+        // Clean up the query
+        String cleanedQuery = query.trim();
 
         // Define pagination and sorting
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
 
-        // Search for users by part of their username
-        List<AppUser> users = userRepository.findByUsernameContainingIgnoreCase(cleanedQuery);
-
-        Long customerId = null;
-        if (!users.isEmpty()) {
-            customerId = users.getFirst().getId();  // Take the first user or modify logic if needed
-        }
-
-        // Search for barcodes by the query (barcode or customer ID)
-        Page<Barcode> barcodes;
-        if (customerId != null) {
-            barcodes = barcodeRepository.findByBarcodeOrCustomer(cleanedQuery, customerId, pageable);
-        } else {
-            barcodes = barcodeRepository.findByBarcodeOrCustomer(cleanedQuery, null, pageable);
-        }
+        // Search for barcodes by the query (barcode) and belonging to the current store owner
+        Page<Barcode> barcodes = barcodeRepository.findByBarcodeOrCustomer(cleanedQuery,storeOwnerId, pageable);
 
         // Add the results to the model
         model.addAttribute("barcodes", barcodes);

@@ -16,8 +16,10 @@ import java.util.Optional;
 public interface BarcodeRepository extends JpaRepository<Barcode, Long> {
     Optional<Barcode> findById(Long id);
 
-    @Query("SELECT b FROM Barcode b WHERE LOWER(b.barcode) LIKE LOWER(CONCAT('%', :query, '%')) OR b.customer.id = :customerId")
-    Page<Barcode> findByBarcodeOrCustomer(@Param("query") String query, @Param("customerId") Long customerId, Pageable pageable);
+    @Query("SELECT b FROM Barcode b WHERE (LOWER(b.barcode) LIKE LOWER(CONCAT('%', :query, '%')) OR b.customer.id = :customerId) AND b.storeOwner.id = :storeOwnerId")
+    Page<Barcode> findByBarcodeOrCustomer(@Param("query") String query,
+                                          @Param("storeOwnerId") Long storeOwnerId,
+                                          Pageable pageable);
 
     @Query("SELECT EXTRACT(HOUR FROM b.created_at) AS hour, COUNT(b) AS count " +
             "FROM Barcode b " +
@@ -50,5 +52,4 @@ public interface BarcodeRepository extends JpaRepository<Barcode, Long> {
     Page<Barcode> findByStoreId(@Param("storeOwnerId") long storeOwnerId, Pageable pageable);
 
     Page<Barcode> findByCustomerId(Long customerId, Pageable pageable);
-
 }
