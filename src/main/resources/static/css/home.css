@@ -1,0 +1,22 @@
+body {
+    background: linear-gradient(135deg, black, yellow);
+    color: white;
+    font-family: 'Roboto', sans-serif;
+}
+.hero {
+    background-size: cover;
+    color: white;
+    text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.7);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+.footer {
+    background-color: #f8f9fa;
+    padding: 1rem 0;
+    text-align: center;
+    margin-top: 3rem;
+    color:black;
+}
